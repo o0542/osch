@@ -182,10 +182,7 @@ export function TimetableManagement() {
   }, [autoData, formClassName]);
 
   const dailyGrid = useMemo(() => {
-    if (!autoData?.rules) {
-      return generateDailyGrid({} as any);
-    }
-    return generateDailyGrid(autoData.rules);
+    return generateDailyGrid(parseRules(autoData?.rules));
   }, [autoData]);
 
   const filteredSlots = useMemo(() => {
