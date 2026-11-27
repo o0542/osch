@@ -506,7 +506,7 @@ export function MessagingManagement() {
             </CardHeader>
             <CardContent className="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
               {isStaffOrAdmin && (
-                <Button
+                <Button permission="create"
                   variant="outline"
                   className="h-auto flex-col items-start p-4 text-left space-y-1"
                   onClick={() => handleOpenAnnModal()}
@@ -560,7 +560,7 @@ export function MessagingManagement() {
               </p>
             </div>
             {isStaffOrAdmin && (
-              <Button onClick={() => handleOpenAnnModal()} className="gap-2">
+              <Button permission="create" onClick={() => handleOpenAnnModal()} className="gap-2">
                 <Plus className="size-4" /> Create Announcement
               </Button>
             )}
@@ -678,7 +678,7 @@ export function MessagingManagement() {
                         )}
                         {isStaffOrAdmin && (
                           <>
-                            <Button
+                            <Button permission="update"
                               variant="ghost"
                               size="icon"
                               className="size-7"
@@ -686,7 +686,7 @@ export function MessagingManagement() {
                             >
                               <Edit2 className="size-3.5" />
                             </Button>
-                            <Button
+                            <Button permission="delete"
                               variant="ghost"
                               size="icon"
                               className="size-7"
@@ -731,7 +731,7 @@ export function MessagingManagement() {
                   <MessagesSquare className="size-4" /> Conversations
                 </h4>
                 {policies.directMessagesEnabled && (
-                  <Button
+                  <Button permission="create"
                     size="sm"
                     variant="ghost"
                     className="h-8 gap-1 text-xs"

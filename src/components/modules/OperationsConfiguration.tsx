@@ -105,7 +105,7 @@ export function OperationsConfiguration() {
               </SelectContent>
             </Select>
           </div>
-          <Button onClick={onSave} disabled={!rules || busy}>
+          <Button permission="update" onClick={onSave} disabled={!rules || busy}>
             {busy ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />} Save rules
           </Button>
         </div>

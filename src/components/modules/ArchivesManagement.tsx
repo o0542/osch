@@ -249,7 +249,7 @@ export function ArchivesManagement() {
             >
               Clear
             </Button>
-            <Button variant="outline" className="flex-1" onClick={exportCsv} disabled={rows.length === 0 || exporting || !summary.data?.canExport} title={summary.data?.canExport ? undefined : "Export Controls do not allow your role to export"}>
+            <Button permission="export" variant="outline" className="flex-1" onClick={exportCsv} disabled={rows.length === 0 || exporting || !summary.data?.canExport} title={summary.data?.canExport ? undefined : "Export Controls do not allow your role to export"}>
               <Download className="size-4" aria-hidden /> Export CSV
             </Button>
           </div>

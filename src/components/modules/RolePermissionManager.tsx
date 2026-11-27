@@ -86,7 +86,7 @@ export function RolePermissionManager() {
         <Button variant="outline" size="icon" title="Reload roles" aria-label="Reload roles" disabled={busy} onClick={() => {
           if (!dirty || window.confirm("Discard changes and reload roles?")) void query.refetch();
         }}><RefreshCw className="size-4" /></Button>
-        <Button onClick={() => setCreateOpen(true)} disabled={busy}><Plus className="size-4" /> Create role</Button>
+        <Button permission="create" onClick={() => setCreateOpen(true)} disabled={busy}><Plus className="size-4" /> Create role</Button>
       </div>
     </div>
 
@@ -113,7 +113,7 @@ export function RolePermissionManager() {
                 if (!result.success) { toast.error(result.error.issues[0]?.message ?? "Invalid role."); return; }
                 void perform({ action: "update", expectedVersion: data.version, role: result.data }, "Role and permissions saved.");
               }}><Save className="size-4" /> Save</Button>
-              {!builtIn && <Button variant="outline" size="icon" title="Delete custom role" aria-label="Delete custom role" disabled={busy || assignments.length > 0}
+              {!builtIn && <Button permission="delete" variant="outline" size="icon" title="Delete custom role" aria-label="Delete custom role" disabled={busy || assignments.length > 0}
                 onClick={async () => {
                   if (!window.confirm(`Permanently delete ${draft.name}?`)) return;
                   if (await perform({ action: "delete", expectedVersion: data.version, roleId: draft.id }, "Custom role deleted.")) setSelected("staff");
@@ -151,13 +151,13 @@ export function RolePermissionManager() {
           <div className="flex flex-wrap gap-3"><Select value={accountId} onValueChange={setAccountId} disabled={busy || draft.status !== "active"}>
             <SelectTrigger className="w-full sm:w-80" aria-label="Account for custom role"><SelectValue placeholder="Select account" /></SelectTrigger>
             <SelectContent>{eligibleAccounts.map((a) => <SelectItem key={a.id} value={a.id}>{a.full_name || a.email}</SelectItem>)}</SelectContent>
-          </Select><Button disabled={busy || dirty || !accountId || draft.status !== "active"} onClick={async () => {
+          </Select><Button permission="create" disabled={busy || dirty || !accountId || draft.status !== "active"} onClick={async () => {
             if (await perform({ action: "assign", expectedVersion: data.version, userId: accountId, roleId: selected }, "Custom role assigned.")) setAccountId("");
           }}><UserPlus className="size-4" /> Assign role</Button></div>
           <ul className="divide-y divide-border">{assignments.map((a) => {
             const account = data.accounts.find((v) => v.id === a.userId);
             return <li key={a.userId} className="flex items-center justify-between gap-3 py-3"><div className="min-w-0"><b className="block break-words text-sm">{account?.full_name ?? "Unavailable account"}</b><span className="block break-all text-xs text-muted-foreground">{account?.email}</span></div>
-              <Button variant="outline" size="icon" aria-label={`Remove role from ${account?.full_name ?? "account"}`} title="Remove role assignment" disabled={busy || dirty}
+              <Button permission="delete" variant="outline" size="icon" aria-label={`Remove role from ${account?.full_name ?? "account"}`} title="Remove role assignment" disabled={busy || dirty}
                 onClick={() => void perform({ action: "unassign", expectedVersion: data.version, userId: a.userId }, "Custom role assignment removed.")}><Trash2 className="size-4" /></Button></li>;
           })}</ul>
           {!assignments.length && <p className="text-sm text-muted-foreground">No accounts assigned.</p>}
@@ -177,7 +177,7 @@ export function RolePermissionManager() {
         <div className="space-y-2"><Label htmlFor="new-role-name">Role name</Label><Input id="new-role-name" required minLength={2} maxLength={100} value={name} onChange={(e) => setName(e.target.value)} /></div>
         <div className="space-y-2"><Label htmlFor="new-role-description">Description</Label><Textarea id="new-role-description" maxLength={500} value={description} onChange={(e) => setDescription(e.target.value)} /></div>
         <div className="space-y-2"><Label>Existing access role</Label><Select value={baseRole} onValueChange={(v) => setBaseRole(v as BaseRole)}><SelectTrigger aria-label="New role existing access"><SelectValue /></SelectTrigger><SelectContent>{ROLES.filter((r) => r !== "super_admin").map((r) => <SelectItem key={r} value={r}>{ROLE_META[r].label}</SelectItem>)}</SelectContent></Select></div>
-        <Button type="submit" disabled={busy} className="w-full"><Plus className="size-4" /> Create role</Button>
+        <Button permission="create" type="submit" disabled={busy} className="w-full"><Plus className="size-4" /> Create role</Button>
       </form>
     </DialogContent></Dialog>
   </div>;

@@ -186,7 +186,7 @@ export function TermlyReports() {
           </section>}
 
           <div className="flex gap-2 print:hidden">
-            <Button disabled={!access.allows("termly-reports", "export")} onClick={() => {
+            <Button permission="export" disabled={!access.allows("termly-reports", "export")} onClick={() => {
               const element = document.getElementById("report-card");
               if (element) void printDocument(element, "Learner report card");
             }}>

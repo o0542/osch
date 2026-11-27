@@ -433,7 +433,7 @@ export function LessonsManagement() {
           </CardHeader>
           <CardContent className="pt-0">
             {isStaffOrAdmin ? (
-              <Button onClick={() => handleOpenCreate()} className="w-full gap-2">
+              <Button permission="create" onClick={() => handleOpenCreate()} className="w-full gap-2">
                 <Plus className="size-4" /> Create New Lesson
               </Button>
             ) : (
@@ -586,14 +586,14 @@ export function LessonsManagement() {
 
                   {isStaffOrAdmin && (
                     <div className="flex items-center gap-1">
-                      <Button
+                      <Button permission="update"
                         size="icon"
                         variant="ghost"
                         onClick={() => handleOpenCreate(activeLesson)}
                       >
                         <Edit className="size-4" />
                       </Button>
-                      <Button
+                      <Button permission="delete"
                         size="icon"
                         variant="ghost"
                         className="text-destructive"
@@ -900,7 +900,7 @@ export function LessonsManagement() {
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
                       <Label className="text-xs font-semibold">Questions ({quizQuestions.length})</Label>
-                      <Button size="sm" variant="outline" onClick={addQuestion} className="gap-1">
+                      <Button permission="create" size="sm" variant="outline" onClick={addQuestion} className="gap-1">
                         <Plus className="size-3" /> Add Question
                       </Button>
                     </div>

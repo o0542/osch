@@ -87,7 +87,7 @@ export function PeopleConfiguration() {
               </SelectContent>
             </Select>
           </div>
-          <Button onClick={onSave} disabled={!s || busy}>
+          <Button permission="update" onClick={onSave} disabled={!s || busy}>
             {busy ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />} Save
           </Button>
         </div>

@@ -268,11 +268,11 @@ export function AttendanceManagement() {
 
             <div className="flex flex-wrap gap-2">
               {ATTENDANCE_STATUSES.map((s) => (
-                <Button key={s} size="sm" variant="outline" onClick={() => markAll(s)}>
+                <Button permission="update" key={s} size="sm" variant="outline" onClick={() => markAll(s)}>
                   Mark all {s.toLowerCase()}
                 </Button>
               ))}
-              <Button size="sm" variant="outline" className="ml-auto" onClick={exportCsv}>
+              <Button permission="export" size="sm" variant="outline" className="ml-auto" onClick={exportCsv}>
                 <Download className="size-4" aria-hidden /> Export CSV
               </Button>
             </div>

@@ -403,7 +403,7 @@ export function UserManagement() {
               <Button variant="outline" size="sm" onClick={() => void load()}>
                 <RefreshCw className="size-4" aria-hidden /> Refresh
               </Button>
-              <Button
+              <Button permission="export"
                 variant="outline"
                 size="sm"
                 onClick={() =>
@@ -425,7 +425,7 @@ export function UserManagement() {
               >
                 <Download className="size-4" aria-hidden /> Export
               </Button>
-              <Button variant="outline" size="sm" disabled={!access.allowsOperation("admin:bulkImportAccounts")} onClick={() => fileRef.current?.click()}>
+              <Button permission="import" variant="outline" size="sm" disabled={!access.allowsOperation("admin:bulkImportAccounts")} onClick={() => fileRef.current?.click()}>
                 <Upload className="size-4" aria-hidden /> Import CSV
               </Button>
               <input
@@ -439,7 +439,7 @@ export function UserManagement() {
                   if (file) void handleImport(file);
                 }}
               />
-              <Button
+              <Button permission="create"
                 size="sm"
                 onClick={() => {
                   setEditing(null);
@@ -504,7 +504,7 @@ export function UserManagement() {
                       <TableCell>
                         <div className="flex justify-end gap-1">
                           {eligibleForOffer(row.role) ? <Button variant="outline" size="sm" title="Appointment offer letter" aria-label={`Offer letter for ${row.full_name}`} onClick={() => setLetterTarget({ id: row.id, kind: "account" })}><FileText className="size-4" /></Button> : null}
-                          <Button
+                          <Button permission="update"
                             variant="outline"
                             size="sm"
                             title="Edit"
@@ -516,7 +516,7 @@ export function UserManagement() {
                             <Pencil className="size-4" aria-hidden />
                             <span className="sr-only">Edit {row.full_name}</span>
                           </Button>
-                          <Button
+                          <Button permission="update"
                             variant="outline"
                             size="sm"
                             title="Reset password"
@@ -525,7 +525,7 @@ export function UserManagement() {
                             <KeyRound className="size-4" aria-hidden />
                             <span className="sr-only">Reset password for {row.full_name}</span>
                           </Button>
-                          <Button
+                          <Button permission="update"
                             variant="outline"
                             size="sm"
                             title={row.status === "active" ? "Suspend" : "Activate"}
@@ -535,7 +535,7 @@ export function UserManagement() {
                             <span className="sr-only">Toggle status for {row.full_name}</span>
                           </Button>
                           {isSuperAdmin && row.id !== profile?.id && (
-                            <Button
+                            <Button permission="delete"
                               variant="destructive"
                               size="sm"
                               title="Delete"
@@ -582,10 +582,10 @@ export function UserManagement() {
                   </span>
                   {r.status === "pending" ? (
                     <span className="flex gap-1">
-                      <Button size="sm" onClick={() => void approveRequest(r)}>
+                      <Button permission="update" size="sm" onClick={() => void approveRequest(r)}>
                         <Check className="size-4" aria-hidden /> Approve
                       </Button>
-                      <Button
+                      <Button permission="update"
                         variant="outline"
                         size="sm"
                         onClick={() => void rejectRequest(r)}
@@ -594,7 +594,7 @@ export function UserManagement() {
                       </Button>
                     </span>
                   ) : (
-                    <Button
+                    <Button permission="delete"
                       variant="outline"
                       size="sm"
                       title="Remove from queue"

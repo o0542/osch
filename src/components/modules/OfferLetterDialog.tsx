@@ -172,7 +172,7 @@ export function OfferLetterDialog({
               <p role="alert">No active super administrator is available to sign.</p>
             ) : null}
             <div className="flex justify-end">
-              <Button onClick={print} disabled={!ready}>
+              <Button permission="export" onClick={print} disabled={!ready}>
                 <Printer className="mr-2 size-4" />
                 Print / Save PDF
               </Button>

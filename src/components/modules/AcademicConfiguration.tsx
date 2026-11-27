@@ -132,13 +132,13 @@ export function AcademicConfiguration() {
                       <Input type="number" aria-label="Minimum score" value={b.min} onChange={(e) => setRules({ ...s.rules, gradeBands: s.rules.gradeBands.map((x, j) => j === i ? { ...x, min: Number(e.target.value) } : x) })} />
                       <Input aria-label="Grade" value={b.grade} onChange={(e) => setRules({ ...s.rules, gradeBands: s.rules.gradeBands.map((x, j) => j === i ? { ...x, grade: e.target.value } : x) })} />
                       <Input aria-label="Level" value={b.level} onChange={(e) => setRules({ ...s.rules, gradeBands: s.rules.gradeBands.map((x, j) => j === i ? { ...x, level: e.target.value } : x) })} />
-                      <Button variant="ghost" size="icon" aria-label={`Delete grade ${b.grade}`} onClick={() => setRules({ ...s.rules, gradeBands: s.rules.gradeBands.filter((_, j) => j !== i) })}><Trash2 className="size-4" /></Button>
+                      <Button permission="delete" variant="ghost" size="icon" aria-label={`Delete grade ${b.grade}`} onClick={() => setRules({ ...s.rules, gradeBands: s.rules.gradeBands.filter((_, j) => j !== i) })}><Trash2 className="size-4" /></Button>
                     </div>
                   ))}
                 </div>
                 <div className="mt-3 flex flex-wrap gap-2">
-                  <Button variant="outline" onClick={() => setRules({ ...s.rules, gradeBands: [...s.rules.gradeBands, { min: 0, grade: "", level: "" }] })}><Plus className="size-4" /> Add band</Button>
-                  <Button variant="outline" onClick={() => setRules({ ...s.rules, gradeBands: DEFAULT_GRADE_BANDS.map((b) => ({ ...b })) })}><RotateCcw className="size-4" /> Restore default bands</Button>
+                  <Button permission="create" variant="outline" onClick={() => setRules({ ...s.rules, gradeBands: [...s.rules.gradeBands, { min: 0, grade: "", level: "" }] })}><Plus className="size-4" /> Add band</Button>
+                  <Button permission="update" variant="outline" onClick={() => setRules({ ...s.rules, gradeBands: DEFAULT_GRADE_BANDS.map((b) => ({ ...b })) })}><RotateCcw className="size-4" /> Restore default bands</Button>
                 </div>
               </div>
               <SaveBar busy={busy} onSave={onSave} />
@@ -166,14 +166,14 @@ export function AcademicConfiguration() {
                         <SelectContent>{ASSESSMENT_CATEGORIES.map((c) => <SelectItem key={c} value={c}>{CATEGORY_LABEL[c]}</SelectItem>)}</SelectContent>
                       </Select>
                       <label className="flex items-center gap-2 text-sm"><Switch checked={t.active} onCheckedChange={(v) => put({ active: v })} /> Active</label>
-                      <Button variant="ghost" size="icon" aria-label={`Delete ${t.name}`} onClick={() => setRules({ ...s.rules, assessmentTypes: s.rules.assessmentTypes.filter((_, j) => j !== i) })}><Trash2 className="size-4" /></Button>
+                      <Button permission="delete" variant="ghost" size="icon" aria-label={`Delete ${t.name}`} onClick={() => setRules({ ...s.rules, assessmentTypes: s.rules.assessmentTypes.filter((_, j) => j !== i) })}><Trash2 className="size-4" /></Button>
                     </div>
                   );
                 })}
               </div>
               <div className="flex flex-wrap gap-2">
-                <Button variant="outline" onClick={() => setRules({ ...s.rules, assessmentTypes: [...s.rules.assessmentTypes, { name: "", category: "class", active: true }] })}><Plus className="size-4" /> Add type</Button>
-                <Button variant="outline" onClick={() => setRules({ ...s.rules, assessmentTypes: DEFAULT_ASSESSMENT_TYPES.map((t) => ({ ...t })) })}><RotateCcw className="size-4" /> Restore defaults</Button>
+                <Button permission="create" variant="outline" onClick={() => setRules({ ...s.rules, assessmentTypes: [...s.rules.assessmentTypes, { name: "", category: "class", active: true }] })}><Plus className="size-4" /> Add type</Button>
+                <Button permission="update" variant="outline" onClick={() => setRules({ ...s.rules, assessmentTypes: DEFAULT_ASSESSMENT_TYPES.map((t) => ({ ...t })) })}><RotateCcw className="size-4" /> Restore defaults</Button>
               </div>
               <SaveBar busy={busy} onSave={onSave} />
             </>
@@ -212,14 +212,14 @@ function RuleList({ section, rules, onChange, busy, onSave }: { section: RuleSec
             ) : (
               <Input className="w-28" type={/^\d{2}:\d{2}$/.test(r.value) ? "time" : "text"} value={r.value} onChange={(e) => update(i, e.target.value)} aria-label={r.label} />
             )}
-            <Button variant="ghost" size="icon" aria-label={`Delete ${r.label}`} onClick={() => set(list.filter((_, j) => j !== i))}><Trash2 className="size-4" /></Button>
+            <Button permission="delete" variant="ghost" size="icon" aria-label={`Delete ${r.label}`} onClick={() => set(list.filter((_, j) => j !== i))}><Trash2 className="size-4" /></Button>
           </div>
         ))}
       </div>
       {missing.length > 0 && (
         <div className="flex flex-wrap gap-2">
           {missing.map((d) => (
-            <Button key={d.key} variant="outline" size="sm" onClick={() => set([...list, { ...d }])}><RotateCcw className="size-4" /> Restore “{d.label}”</Button>
+            <Button permission="update" key={d.key} variant="outline" size="sm" onClick={() => set([...list, { ...d }])}><RotateCcw className="size-4" /> Restore “{d.label}”</Button>
           ))}
         </div>
       )}
@@ -232,7 +232,7 @@ const Spinner = () => <Loader2 className="size-5 animate-spin text-muted-foregro
 
 function SaveBar({ busy, onSave }: { busy: boolean; onSave: () => void }) {
   return (
-    <Button onClick={onSave} disabled={busy}>
+    <Button permission="update" onClick={onSave} disabled={busy}>
       {busy ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />} Save academic settings
     </Button>
   );

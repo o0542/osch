@@ -137,7 +137,7 @@ export function SecuritySettingsPanel({ canEdit }: { canEdit: boolean }) {
           </div>
         </div>
 
-        <Button type="submit" disabled={!canEdit || busy}>
+        <Button permission="update" type="submit" disabled={!canEdit || busy}>
           <Save className="size-4" aria-hidden /> Save settings
         </Button>
       </form>
@@ -151,7 +151,7 @@ export function SecuritySettingsPanel({ canEdit }: { canEdit: boolean }) {
           These apply to every account except your own. Super Admin only.
         </p>
         <div className="flex flex-wrap gap-3">
-          <Button
+          <Button permission="update"
             variant="outline"
             disabled={!canEdit}
             onClick={async () => {
@@ -166,7 +166,7 @@ export function SecuritySettingsPanel({ canEdit }: { canEdit: boolean }) {
           >
             <RotateCcw className="size-4" aria-hidden /> Force password change
           </Button>
-          <Button
+          <Button permission="update"
             variant="destructive"
             disabled={!canEdit}
             onClick={async () => {

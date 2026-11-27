@@ -233,10 +233,10 @@ export function AdmissionsManagement() {
               ))}
             </SelectContent>
           </Select>
-          <Button variant="outline" onClick={exportCsv}>
+          <Button permission="export" variant="outline" onClick={exportCsv}>
             <Download className="size-4" aria-hidden /> Export CSV
           </Button>
-          <Button
+          <Button permission="create"
             onClick={() => {
               setEditing(null);
               setOpen(true);
@@ -274,7 +274,7 @@ export function AdmissionsManagement() {
                         <Eye className="size-3.5" aria-hidden />
                         <span className="ml-1">View</span>
                       </Button>
-                      <Button
+                      <Button permission="update"
                         size="sm"
                         variant="outline"
                         onClick={() => {
@@ -284,7 +284,7 @@ export function AdmissionsManagement() {
                       >
                         <Pencil className="size-3.5" aria-hidden />
                       </Button>
-                      <Button
+                      <Button permission="delete"
                         size="sm"
                         variant="destructive"
                         onClick={async () => {

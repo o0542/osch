@@ -150,7 +150,7 @@ export function ExamsQuizzes() {
           </p>
         </div>
         {isStaffOrAdmin && (
-          <Button
+          <Button permission="create"
             onClick={() => {
               setSelectedExamId(null);
               setActiveExam(null);
@@ -266,13 +266,13 @@ export function ExamsQuizzes() {
                   <div className="p-4 pt-0 flex items-center justify-between border-t mt-3 pt-3 border-border">
                     {isStaffOrAdmin ? (
                       <div className="flex items-center gap-1">
-                        <Button size="sm" variant="ghost" onClick={() => handleEditExam(exam.id)}>
+                        <Button permission="update" size="sm" variant="ghost" onClick={() => handleEditExam(exam.id)}>
                           <Edit className="size-3.5" />
                         </Button>
                         <Button size="sm" variant="ghost" onClick={() => handleOpenGrading(exam.id)}>
                           <Layers className="size-3.5" />
                         </Button>
-                        <Button
+                        <Button permission="delete"
                           size="sm"
                           variant="ghost"
                           className="text-destructive"
@@ -622,7 +622,7 @@ function ExamBuilderForm({ initialData, onSaved }: { initialData?: any; onSaved:
       <div className="space-y-4 border-t pt-6 border-border">
         <div className="flex items-center justify-between">
           <h4 className="text-md font-semibold">Questions ({questions.length})</h4>
-          <Button type="button" variant="outline" size="sm" onClick={addQuestion} className="gap-1">
+          <Button permission="create" type="button" variant="outline" size="sm" onClick={addQuestion} className="gap-1">
             <Plus className="size-4" /> Add Question
           </Button>
         </div>
@@ -631,7 +631,7 @@ function ExamBuilderForm({ initialData, onSaved }: { initialData?: any; onSaved:
           <Card key={idx} className="p-4 space-y-3 bg-muted/30">
             <div className="flex items-center justify-between gap-2">
               <span className="font-bold text-sm">Question #{idx + 1}</span>
-              <Button
+              <Button permission="delete"
                 type="button"
                 variant="ghost"
                 size="sm"
@@ -1003,10 +1003,10 @@ function GradingHub({ examId, onDone }: { examId: string; onDone: () => void }) 
                 </p>
               </div>
               <div className="flex items-center gap-2">
-                <Button size="sm" variant="outline" onClick={() => openGradingModal(sub)}>
+                <Button permission="update" size="sm" variant="outline" onClick={() => openGradingModal(sub)}>
                   <Edit className="size-3.5 mr-1" /> Grade Answers
                 </Button>
-                <Button size="sm" variant="secondary" onClick={() => handleSync(sub.id)}>
+                <Button permission="update" size="sm" variant="secondary" onClick={() => handleSync(sub.id)}>
                   Sync to Assessment
                 </Button>
               </div>
@@ -1121,7 +1121,7 @@ function GradingHub({ examId, onDone }: { examId: string; onDone: () => void }) 
               <Button variant="outline" onClick={() => setGradingSubmission(null)}>
                 Cancel
               </Button>
-              <Button onClick={handleSaveGrade} disabled={savingGrade}>
+              <Button permission="update" onClick={handleSaveGrade} disabled={savingGrade}>
                 {savingGrade ? "Saving..." : "Finalize & Save Grades"}
               </Button>
             </DialogFooter>

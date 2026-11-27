@@ -571,7 +571,7 @@ export function AssignmentManagement() {
                             >
                               Grade / View
                             </Button>
-                            <Button
+                            <Button permission="update"
                               size="sm"
                               variant="ghost"
                               onClick={() => {
@@ -600,7 +600,7 @@ export function AssignmentManagement() {
                             >
                               <Pencil className="size-3.5" aria-hidden />
                             </Button>
-                            <Button
+                            <Button permission="delete"
                               size="sm"
                               variant="ghost"
                               className="text-destructive"
@@ -958,7 +958,7 @@ export function AssignmentManagement() {
                               <td className="p-2 text-right">
                                 <div className="flex items-center justify-end gap-1.5">
                                   {isTeacherOrAdmin ? (
-                                    <Button
+                                    <Button permission="update"
                                       size="sm"
                                       variant="outline"
                                       onClick={() => {
@@ -1008,7 +1008,7 @@ export function AssignmentManagement() {
                                         </div>
 
                                         {isTeacherOrAdmin && rr.status === "pending" ? (
-                                          <Button
+                                          <Button permission="update"
                                             size="sm"
                                             variant="secondary"
                                             className="text-xs"
@@ -1100,7 +1100,7 @@ export function AssignmentManagement() {
                       </div>
                     ) : null}
 
-                    <Button size="sm" type="submit" disabled={busy}>
+                    <Button permission="create" size="sm" type="submit" disabled={busy}>
                       <FolderPlus className="mr-1.5 size-4" aria-hidden /> Add Group
                     </Button>
                   </form>
@@ -1285,7 +1285,7 @@ export function AssignmentManagement() {
                 </div>
               ) : null}
 
-              <Button type="submit" className="w-full" disabled={busy}>
+              <Button permission="update" type="submit" className="w-full" disabled={busy}>
                 {busy ? <Loader2 className="mr-2 size-4 animate-spin" aria-hidden /> : <CheckCircle2 className="mr-2 size-4" aria-hidden />}
                 Confirm Review
               </Button>
@@ -1339,7 +1339,7 @@ export function AssignmentManagement() {
                 />
               </div>
 
-              <Button type="submit" className="w-full" disabled={busy}>
+              <Button permission="update" type="submit" className="w-full" disabled={busy}>
                 {busy ? <Loader2 className="mr-2 size-4 animate-spin" aria-hidden /> : <CheckCircle2 className="mr-2 size-4" aria-hidden />}
                 Save Grade
               </Button>

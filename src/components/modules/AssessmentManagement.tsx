@@ -402,7 +402,7 @@ export function AssessmentManagement() {
               <Search className="size-4" />
               Load class roster
             </Button>
-            <Button variant="outline" onClick={() => void template()} disabled={busy || !scope || !access.allows("assessment", "export")}>
+            <Button permission="export" variant="outline" onClick={() => void template()} disabled={busy || !scope || !access.allows("assessment", "export")}>
               <Download className="size-4" />
               Class list template
             </Button>
@@ -429,7 +429,7 @@ export function AssessmentManagement() {
                   />
                 </Field>
                 <div className="flex items-end">
-                  <Button onClick={() => void saveRoster()} disabled={busy || !hasDrafts || !access.allows("assessment", "create")}>
+                  <Button permission="update" onClick={() => void saveRoster()} disabled={busy || !hasDrafts || !access.allows("assessment", "create")}>
                     <Save className="size-4" />
                     Save entered scores
                   </Button>
@@ -534,7 +534,7 @@ export function AssessmentManagement() {
               <Search className="size-4" />
               Fetch records
             </Button>
-            <Button
+            <Button permission="export"
               disabled={busy || !scope || !access.allows("assessment", "export")}
               variant="outline"
               onClick={() => void exportRecords()}
@@ -578,7 +578,7 @@ export function AssessmentManagement() {
                 </Field>
               </div>
               <div className="flex gap-2">
-                <Button disabled={!access.allows("assessment", "update")} onClick={() => void update()}>
+                <Button permission="update" disabled={!access.allows("assessment", "update")} onClick={() => void update()}>
                   <Save className="size-4" />
                   Save changes
                 </Button>
@@ -611,7 +611,7 @@ export function AssessmentManagement() {
                     <td className="p-2">{r.remark}</td>
                     <td className="p-2">
                       <div className="flex gap-1">
-                        <Button
+                        <Button permission="update"
                           disabled={busy || !access.allows("assessment", "update")}
                           variant="ghost"
                           size="icon"
@@ -621,7 +621,7 @@ export function AssessmentManagement() {
                         >
                           <Pencil className="size-4" />
                         </Button>
-                        <Button
+                        <Button permission="delete"
                           disabled={busy || !access.allows("assessment", "delete")}
                           variant="ghost"
                           size="icon"
@@ -670,7 +670,7 @@ export function AssessmentManagement() {
               <Search className="size-4" />
               Generate report
             </Button>
-            <Button disabled={busy || !report?.length || !access.allows("assessment", "export")} variant="outline" onClick={print}>
+            <Button permission="export" disabled={busy || !report?.length || !access.allows("assessment", "export")} variant="outline" onClick={print}>
               <Printer className="size-4" />
               Print / Save PDF
             </Button>

@@ -125,7 +125,7 @@ export function AcademicCalendarSection({ schoolId, startMonth }: { schoolId: st
                 <Input type="date" value={p.end} onChange={(e) => setPeriod(i, "end", e.target.value)} />
               </div>
               <Badge variant={STATUS_VARIANT[status]}>{STATUS_LABEL[status]}</Badge>
-              <Button
+              <Button permission="delete"
                 type="button"
                 variant="ghost"
                 size="icon"
@@ -141,7 +141,7 @@ export function AcademicCalendarSection({ schoolId, startMonth }: { schoolId: st
       </div>
 
       <div className="flex flex-wrap gap-2">
-        <Button
+        <Button permission="create"
           type="button"
           variant="outline"
           disabled={cal.periods.length >= 6}
@@ -154,10 +154,10 @@ export function AcademicCalendarSection({ schoolId, startMonth }: { schoolId: st
         >
           <Plus className="size-4" /> Add {label.singular.toLowerCase()}
         </Button>
-        <Button type="button" variant="outline" onClick={() => setCal({ ...cal, periods: defaultPeriods(cal.mode, startMonth) })}>
+        <Button permission="update" type="button" variant="outline" onClick={() => setCal({ ...cal, periods: defaultPeriods(cal.mode, startMonth) })}>
           <Wand2 className="size-4" /> Fill default dates
         </Button>
-        <Button type="button" onClick={onSave} disabled={busy}>
+        <Button permission="update" type="button" onClick={onSave} disabled={busy}>
           {busy ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />} Save calendar
         </Button>
       </div>

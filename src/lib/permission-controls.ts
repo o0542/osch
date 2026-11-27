@@ -8,12 +8,17 @@ export type ControlPermission = AccessOperation | readonly AccessOperation[] | {
   facts?: { additions: number; edits: number };
 };
 
-/** Only explicit semantic declarations are accepted; never infer access from text or icons. */
+/**
+ * Only explicit semantic declarations are accepted; never infer access from text or icons.
+ * Controls without a declaration are neutral (navigation, cancel, filters) and only need View;
+ * Add/Edit/Delete/Export/Import controls declare their operation and are disabled without that grant.
+ */
 export function moduleControlAllowed(
   projection: PermissionProjection, moduleId: string, permission: ControlPermission | undefined,
 ): boolean {
   const module = projection.find((entry) => entry.moduleId === moduleId);
-  if (!module?.actions.includes("read") || !permission) return false;
+  if (!module?.actions.includes("read")) return false;
+  if (!permission) return true;
   if (typeof permission === "object" && "operation" in permission) {
     try {
       if (!permission.facts) return projectedOperationAllowed(projection, permission.operation, permission.data);

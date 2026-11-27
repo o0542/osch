@@ -516,7 +516,7 @@ export function LibraryManagement() {
           </TabsList>
 
           {isAdminOrStaff && activeTab === "catalogue" && (
-            <Button onClick={handleOpenAddBook} className="gap-2">
+            <Button permission="create" onClick={handleOpenAddBook} className="gap-2">
               <Plus className="size-4" /> Add Book
             </Button>
           )}
@@ -650,7 +650,7 @@ export function LibraryManagement() {
                           )}
                           {isAdminOrStaff && (
                             <>
-                              <Button
+                              <Button permission="update"
                                 variant="ghost"
                                 size="icon"
                                 className="size-7"
@@ -658,7 +658,7 @@ export function LibraryManagement() {
                               >
                                 <Edit className="size-3.5" />
                               </Button>
-                              <Button
+                              <Button permission="delete"
                                 variant="ghost"
                                 size="icon"
                                 className="size-7 text-destructive hover:text-destructive"
@@ -784,7 +784,7 @@ export function LibraryManagement() {
                           {selectedBorrower.department && ` · Dept: ${selectedBorrower.department}`}
                         </p>
                       </div>
-                      <Button variant="ghost" size="sm" onClick={() => setSelectedBorrower(null)}>
+                      <Button permission="update" variant="ghost" size="sm" onClick={() => setSelectedBorrower(null)}>
                         Change Borrower
                       </Button>
                     </div>
@@ -965,7 +965,7 @@ export function LibraryManagement() {
                           <td className="p-3 text-right space-x-1">
                             {isAdminOrStaff && loan.status !== "returned" && (
                               <>
-                                <Button
+                                <Button permission="update"
                                   variant="outline"
                                   size="sm"
                                   onClick={() => {
@@ -976,7 +976,7 @@ export function LibraryManagement() {
                                 >
                                   Return Book
                                 </Button>
-                                <Button
+                                <Button permission="update"
                                   variant="ghost"
                                   size="sm"
                                   onClick={() => handleRenewLoan(loan)}
@@ -1046,7 +1046,7 @@ export function LibraryManagement() {
                             </td>
                             <td className="p-3 text-right">
                               {isAdminOrStaff && !l.finePaid && l.fineAmount > 0 && (
-                                <Button
+                                <Button permission="update"
                                   size="sm"
                                   onClick={() => handlePayFine(l.id)}
                                   className="h-8 text-xs gap-1"
@@ -1484,7 +1484,7 @@ export function LibraryManagement() {
                 <Button variant="outline" onClick={() => setSelectedLoanForReturn(null)}>
                   Cancel
                 </Button>
-                <Button onClick={handleReturnLoanSubmit} disabled={returnSubmitting}>
+                <Button permission="update" onClick={handleReturnLoanSubmit} disabled={returnSubmitting}>
                   {returnSubmitting ? "Processing Return..." : "Confirm Return"}
                 </Button>
               </DialogFooter>

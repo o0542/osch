@@ -388,7 +388,7 @@ export function TimetableManagement() {
         </div>
 
         {isAdminOrStaff && (
-          <Button onClick={() => openCreateModal()} className="gap-2">
+          <Button permission="create" onClick={() => openCreateModal()} className="gap-2">
             <Plus className="size-4" aria-hidden /> Add Schedule Slot
           </Button>
         )}
@@ -467,18 +467,20 @@ export function TimetableManagement() {
                                     <span className="font-semibold text-primary">{slot.subject}</span>
                                     {isAdminOrStaff && (
                                       <div className="opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1">
-                                        <button
+                                        <Button
+                                          permission="update" variant="ghost" size="icon" aria-label="Edit slot"
                                           onClick={() => openEditModal(slot)}
-                                          className="text-muted-foreground hover:text-foreground"
+                                          className="size-5 p-0 text-muted-foreground hover:text-foreground"
                                         >
                                           <Edit2 className="size-3" />
-                                        </button>
-                                        <button
+                                        </Button>
+                                        <Button
+                                          permission="delete" variant="ghost" size="icon" aria-label="Delete slot"
                                           onClick={() => handleDelete(slot.id)}
-                                          className="text-destructive/80 hover:text-destructive"
+                                          className="size-5 p-0 text-destructive/80 hover:text-destructive"
                                         >
                                           <Trash2 className="size-3" />
-                                        </button>
+                                        </Button>
                                       </div>
                                     )}
                                   </div>
@@ -528,12 +530,13 @@ export function TimetableManagement() {
                               ))
                             ) : (
                               isAdminOrStaff && (
-                                <button
+                                <Button
+                                  permission="create" variant="ghost" aria-label="Add slot"
                                   onClick={() => openCreateModal(day, period.startTime, period.endTime)}
                                   className="w-full h-full min-h-[60px] rounded-lg border border-dashed border-border/60 hover:border-primary/40 hover:bg-primary/5 flex items-center justify-center text-xs text-muted-foreground transition-colors group"
                                 >
                                   <Plus className="size-3.5 opacity-0 group-hover:opacity-100 transition-opacity" />
-                                </button>
+                                </Button>
                               )
                             )}
                           </td>
@@ -593,10 +596,10 @@ export function TimetableManagement() {
 
                       {isAdminOrStaff && (
                         <div className="flex items-center gap-1">
-                          <Button size="icon" variant="ghost" onClick={() => openEditModal(slot)}>
+                          <Button permission="update" size="icon" variant="ghost" onClick={() => openEditModal(slot)}>
                             <Edit2 className="size-3.5" />
                           </Button>
-                          <Button size="icon" variant="ghost" className="text-destructive" onClick={() => handleDelete(slot.id)}>
+                          <Button permission="delete" size="icon" variant="ghost" className="text-destructive" onClick={() => handleDelete(slot.id)}>
                             <Trash2 className="size-3.5" />
                           </Button>
                         </div>

@@ -359,7 +359,7 @@ export function PerformanceTrackerManagement() {
         </div>
 
         {overviewData?.isAdmin && (
-          <Button variant="outline" size="sm" onClick={() => setRiskRulesOpen(true)}>
+          <Button permission="update" variant="outline" size="sm" onClick={() => setRiskRulesOpen(true)}>
             <Settings className="mr-1.5 size-3.5" />
             Configure Risk Thresholds
           </Button>
@@ -884,7 +884,7 @@ export function PerformanceTrackerManagement() {
               </div>
             </div>
             {overviewData?.isAdmin && (
-              <Button size="sm" variant="outline" onClick={() => setRiskRulesOpen(true)}>
+              <Button permission="update" size="sm" variant="outline" onClick={() => setRiskRulesOpen(true)}>
                 Edit Thresholds
               </Button>
             )}
@@ -941,7 +941,7 @@ export function PerformanceTrackerManagement() {
                     </div>
 
                     <div className="flex items-center gap-2 shrink-0">
-                      <Button
+                      <Button permission="create"
                         size="sm"
                         onClick={() => {
                           setTargetStudentRisk(st);
@@ -1110,14 +1110,14 @@ export function PerformanceTrackerManagement() {
                           <div className="flex items-center gap-2 pt-2">
                             {inv.status !== "closed" && (
                               <>
-                                <Button
+                                <Button permission="update"
                                   size="sm"
                                   variant="outline"
                                   onClick={() => handleUpdateStatus(inv.id, "closed")}
                                 >
                                   Close Intervention
                                 </Button>
-                                <Button
+                                <Button permission="update"
                                   size="sm"
                                   variant="outline"
                                   onClick={() => handleUpdateStatus(inv.id, "escalated")}
@@ -1325,7 +1325,7 @@ export function PerformanceTrackerManagement() {
             <Button variant="outline" onClick={() => setRiskRulesOpen(false)}>
               Cancel
             </Button>
-            <Button onClick={handleSaveRiskRules}>Save Rules</Button>
+            <Button permission="update" onClick={handleSaveRiskRules}>Save Rules</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

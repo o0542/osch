@@ -234,10 +234,10 @@ export function ResultsManagement() {
                   </CardDescription>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Button variant="outline" size="sm" onClick={exportCSV} disabled={!access.allows("results", "export")} className="gap-1.5">
+                  <Button permission="export" variant="outline" size="sm" onClick={exportCSV} disabled={!access.allows("results", "export")} className="gap-1.5">
                     <Download className="size-4" /> Export CSV
                   </Button>
-                  <Button variant="outline" size="sm" onClick={handlePrint} disabled={!access.allows("results", "export")} className="gap-1.5">
+                  <Button permission="export" variant="outline" size="sm" onClick={handlePrint} disabled={!access.allows("results", "export")} className="gap-1.5">
                     <Printer className="size-4" /> Print
                   </Button>
                 </div>
@@ -393,7 +393,7 @@ export function ResultsManagement() {
                 <CardTitle className="text-xl">Official Student Result Card</CardTitle>
                 <CardDescription>View formatted result sheet for printing and verification</CardDescription>
               </div>
-              <Button variant="outline" size="sm" onClick={handlePrint} disabled={!access.allows("results", "export")} className="gap-1.5">
+              <Button permission="export" variant="outline" size="sm" onClick={handlePrint} disabled={!access.allows("results", "export")} className="gap-1.5">
                 <Printer className="size-4" /> Print Card
               </Button>
             </CardHeader>
@@ -590,7 +590,7 @@ export function ResultsManagement() {
                   </div>
 
                   <div className="ml-auto flex items-center gap-2">
-                    <Button
+                    <Button permission="update"
                       variant={pubStatusRes?.status === "published" ? "default" : "outline"}
                       size="sm"
                       onClick={() => updatePubMutation.mutate("published")}
@@ -599,7 +599,7 @@ export function ResultsManagement() {
                     >
                       <CheckCircle2 className="size-4" /> Publish Results
                     </Button>
-                    <Button
+                    <Button permission="update"
                       variant={pubStatusRes?.status === "draft" ? "secondary" : "outline"}
                       size="sm"
                       onClick={() => updatePubMutation.mutate("draft")}
@@ -608,7 +608,7 @@ export function ResultsManagement() {
                     >
                       <Lock className="size-4" /> Revert to Draft
                     </Button>
-                    <Button
+                    <Button permission="update"
                       variant={pubStatusRes?.status === "withheld" ? "destructive" : "outline"}
                       size="sm"
                       onClick={() => updatePubMutation.mutate("withheld")}

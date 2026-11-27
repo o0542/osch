@@ -305,7 +305,7 @@ export function FeesInvoicingManagement() {
               <RefreshCw className="size-4 mr-1.5" />
               Refresh
             </Button>
-            <Button size="sm" onClick={() => setIsBillingRunOpen(true)}>
+            <Button permission="create" size="sm" onClick={() => setIsBillingRunOpen(true)}>
               <Play className="size-4 mr-1.5" />
               New Billing Run
             </Button>
@@ -576,7 +576,7 @@ export function FeesInvoicingManagement() {
                   Automated billing run history and batch invoice generation for academic terms
                 </CardDescription>
               </div>
-              <Button onClick={() => setIsBillingRunOpen(true)}>
+              <Button permission="create" onClick={() => setIsBillingRunOpen(true)}>
                 <Play className="size-4 mr-1.5" />
                 Initiate Billing Run
               </Button>
@@ -741,7 +741,7 @@ export function FeesInvoicingManagement() {
                             </Badge>
                           </td>
                           <td className="p-3 text-right space-x-1">
-                            <Button
+                            <Button permission="update"
                               size="sm"
                               variant="outline"
                               onClick={() => {
@@ -753,7 +753,7 @@ export function FeesInvoicingManagement() {
                             >
                               Pay
                             </Button>
-                            <Button
+                            <Button permission="update"
                               size="sm"
                               variant="ghost"
                               onClick={() => {
@@ -951,7 +951,7 @@ export function FeesInvoicingManagement() {
             <Button variant="outline" onClick={() => setIsBillingRunOpen(false)}>
               Cancel
             </Button>
-            <Button onClick={handleRunBilling} disabled={executingRun}>
+            <Button permission="update" onClick={handleRunBilling} disabled={executingRun}>
               {executingRun ? "Executing Billing Run..." : "Execute Billing Run"}
             </Button>
           </DialogFooter>
@@ -1021,7 +1021,7 @@ export function FeesInvoicingManagement() {
             <Button variant="outline" onClick={() => setIsPaymentOpen(false)}>
               Cancel
             </Button>
-            <Button onClick={handleRecordPaymentSubmit} disabled={recordingPayment}>
+            <Button permission="update" onClick={handleRecordPaymentSubmit} disabled={recordingPayment}>
               {recordingPayment ? "Saving Payment..." : "Record Payment"}
             </Button>
           </DialogFooter>
@@ -1079,7 +1079,7 @@ export function FeesInvoicingManagement() {
             <Button variant="outline" onClick={() => setIsAdjustmentOpen(false)}>
               Cancel
             </Button>
-            <Button onClick={handleApplyAdjustmentSubmit} disabled={applyingAdjustment}>
+            <Button permission="update" onClick={handleApplyAdjustmentSubmit} disabled={applyingAdjustment}>
               {applyingAdjustment ? "Applying..." : "Apply Adjustment"}
             </Button>
           </DialogFooter>
@@ -1132,7 +1132,7 @@ export function FeesInvoicingManagement() {
           )}
 
           <DialogFooter>
-            <Button
+            <Button permission="export"
                 variant="outline"
                 onClick={(event) => {
                   const element = event.currentTarget.closest<HTMLElement>('[role="dialog"]');

@@ -168,7 +168,7 @@ export function UserVerification() {
         <Button variant="outline" onClick={refresh} disabled={loading}>
           <RefreshCw className={`size-4 ${loading ? "animate-spin" : ""}`} aria-hidden /> Re-run checks
         </Button>
-        <Button variant="outline" onClick={exportUsers}>
+        <Button permission="export" variant="outline" onClick={exportUsers}>
           <Download className="size-4" aria-hidden /> Export to CSV
         </Button>
       </div>

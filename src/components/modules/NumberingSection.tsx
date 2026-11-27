@@ -158,7 +158,7 @@ export function NumberingSection<K extends Kind>({
           {length !== f("TotalDigits") ? " · does not match the total length above" : ""}
         </p>
       </fieldset>
-      <Button type="submit" disabled={busy}><Save className="size-4" aria-hidden /> Save numbering</Button>
+      <Button permission="update" type="submit" disabled={busy}><Save className="size-4" aria-hidden /> Save numbering</Button>
     </form>
   );
 }

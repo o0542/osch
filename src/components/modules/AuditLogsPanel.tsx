@@ -92,7 +92,7 @@ export function AuditLogsPanel({ canClear }: { canClear: boolean }) {
           <Button variant="outline" size="sm" onClick={() => void refresh()}>
             <RefreshCw className="size-4" aria-hidden /> Refresh
           </Button>
-          <Button
+          <Button permission="export"
             variant="outline"
             size="sm"
             onClick={() =>
@@ -111,7 +111,7 @@ export function AuditLogsPanel({ canClear }: { canClear: boolean }) {
             <Download className="size-4" aria-hidden /> Export
           </Button>
           {canClear && (
-            <Button
+            <Button permission="delete"
               variant="destructive"
               size="sm"
               onClick={async () => {
