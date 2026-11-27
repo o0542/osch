@@ -54,7 +54,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     const { data: sub } = supabase.auth.onAuthStateChange((_event, next) => {
       if (!active) return;
       setSession(next);
-      void loadProfile(next?.user.id);
+      // Supabase holds its auth lock while notifying subscribers. Profile RPCs
+      // attach a token through getSession(), so run them after notification ends.
+      setTimeout(() => {
+        if (!active) return;
+        void loadProfile(next?.user.id);
+      }, 0);
     });
 
     void supabase.auth.getSession().then(async ({ data }) => {

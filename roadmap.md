@@ -1,3 +1,8 @@
+# Roadmap — Login recovery
+
+- [ ] Reproduce school manager sign-in and repair session/account verification.
+- [ ] Verify manager access, refresh, logout and rejected sign-in; run regression tests.
+
 # Roadmap — Central permission engine
 
 - [ ] Apply one shared permission-aware button mechanism across all modules, including dialogs and imports/exports.
