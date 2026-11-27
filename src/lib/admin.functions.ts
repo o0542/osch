@@ -61,12 +61,26 @@ export const runInitialSetup = createServerFn({ method: "POST" })
       .eq("role", "super_admin");
     if ((count ?? 0) > 0) throw new Error("Setup has already been completed for this system.");
 
+    const { data: schools, error: schoolError } = await supabaseAdmin.from("schools")
+      .select("id").limit(2);
+    if (schoolError) throw new Error("Could not verify school setup.");
+    if ((schools?.length ?? 0) > 1) throw new Error("Setup requires one unambiguous school.");
+    let schoolId = schools?.[0]?.id;
+    if (!schoolId) {
+      const { data: school, error } = await supabaseAdmin.from("schools")
+        .insert({ name: "School Management Portal", code: "SMP" }).select("id").single();
+      if (error || !school) throw new Error("Could not create the initial school.");
+      schoolId = school.id;
+    }
+
     const created: string[] = [];
+    const createdIds: string[] = [];
     const pairs = [
       ["super_admin", data.superAdmin],
       ["school_manager", data.schoolManager],
     ] as const;
 
+    try {
     for (const [role, account] of pairs) {
       const { data: user, error } = await supabaseAdmin.auth.admin.createUser({
         email: account.email,
@@ -75,17 +89,30 @@ export const runInitialSetup = createServerFn({ method: "POST" })
         user_metadata: { full_name: account.fullName },
       });
       if (error || !user.user) throw new Error(error?.message ?? "Could not create account");
+      createdIds.push(user.user.id);
 
-      await supabaseAdmin.from("profiles").insert({
+      const { error: profileError } = await supabaseAdmin.from("profiles").insert({
         id: user.user.id,
         full_name: account.fullName,
         email: account.email,
         role,
         access_level: DEFAULT_LEVEL[role] as "super_administrator",
         status: "active",
+        school_id: schoolId,
       });
-      await supabaseAdmin.from("user_roles").insert({ user_id: user.user.id, role });
+      if (profileError) throw new Error("Could not complete account profile setup.");
+      const { error: roleError } = await supabaseAdmin.from("user_roles").insert({
+        user_id: user.user.id, role, school_id: role === "super_admin" ? null : schoolId,
+      });
+      if (roleError) throw new Error("Could not complete account access setup.");
       created.push(account.email);
+    }
+    } catch (error) {
+      for (const id of createdIds.reverse()) {
+        const { error: cleanupError } = await supabaseAdmin.auth.admin.deleteUser(id);
+        if (cleanupError) console.error("[setup] Could not roll back incomplete account", id);
+      }
+      throw error;
     }
     return { created };
   });

@@ -39,7 +39,7 @@ export const Route = createFileRoute("/_authenticated/portal")({
 });
 
 function PortalLayout() {
-  const { profile, loading, refresh } = useSession();
+  const { profile, loading, error, refresh } = useSession();
   const roleAccess = useRoleAccess();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -67,6 +67,18 @@ function PortalLayout() {
     void signOut("You were signed out after a period of inactivity.");
   });
 
+  if (!loading && !profile) {
+    return (
+      <main className="flex min-h-screen flex-col items-center justify-center gap-4 px-6 text-center">
+        <p role="alert">{error ?? "Your account could not be loaded."}</p>
+        <div className="flex gap-3">
+          <Button onClick={() => void refresh()}>Try again</Button>
+          <Button variant="outline" onClick={() => void signOut()}>Sign out</Button>
+        </div>
+      </main>
+    );
+  }
+
   if (loading || !profile) {
     return (
       <div className="flex min-h-screen items-center justify-center text-muted-foreground">
@@ -93,7 +105,7 @@ function PortalLayout() {
   return (
     <div className="min-h-screen bg-background">
       <header className="sticky top-0 z-30 bg-ink text-ink-foreground print:hidden">
-        <div className="mx-auto flex max-w-[1400px] items-center gap-4 px-4 py-3 sm:px-6">
+        <div className="mx-auto flex max-w-[1400px] items-center gap-2 px-4 py-3 sm:gap-4 sm:px-6">
           <Button
             variant="ghost"
             size="icon"
@@ -103,11 +115,11 @@ function PortalLayout() {
           >
             <Menu className="size-5" aria-hidden />
           </Button>
-          <Link to="/portal" className="flex items-center gap-2.5">
+          <Link to="/portal" className="flex min-w-0 flex-1 items-center gap-2.5">
             <SchoolLogo size="sm" />
-            <span className="text-lg font-semibold">{schoolName.name}</span>
+            <span className="min-w-0 break-words text-sm font-semibold sm:text-lg">{schoolName.name}</span>
           </Link>
-          <div className="ml-auto flex items-center gap-4">
+          <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-4">
             <div className="hidden text-right sm:block">
               <p className="text-sm font-medium">{profile.full_name || profile.email}</p>
               <p className="text-xs text-ink-muted">
@@ -118,9 +130,11 @@ function PortalLayout() {
             <Button
               variant="ghost"
               className="text-ink-foreground hover:bg-white/10"
+              aria-label="Logout"
+              title="Logout"
               onClick={() => void signOut()}
             >
-              <LogOut className="size-4" aria-hidden /> Logout
+              <LogOut className="size-4" aria-hidden /> <span className="hidden sm:inline">Logout</span>
             </Button>
           </div>
         </div>

@@ -79,8 +79,8 @@ function Landing() {
   useEffect(() => {
     void checkSetup().then((s) => setInitialised(s.initialised));
     void fetchLandingData().then((res) => setPublicData(res)).catch(() => {});
-    void supabase.auth.getSession().then(({ data }) => {
-      if (data.session) navigate({ to: "/portal" });
+    void supabase.auth.getUser().then(({ data }) => {
+      if (data.user) navigate({ to: "/portal", replace: true });
     });
   }, []);
 
@@ -366,7 +366,7 @@ function AuthPanel({
 
     // Student login is the parent email provided at admission + the child's
     // admission number; it resolves to the student identity created then.
-    let loginEmail = email;
+    let loginEmail = email.trim();
     let loginPassword = password;
     if (isStudent) {
       try {
@@ -384,6 +384,7 @@ function AuthPanel({
       }
     }
 
+    try {
     const { data, error } = await supabase.auth.signInWithPassword({
       email: loginEmail,
       password: loginPassword,
@@ -420,7 +421,12 @@ function AuthPanel({
     } catch {
       // non-blocking: login tracking must never prevent access
     }
-    navigate({ to: "/portal" });
+    await navigate({ to: "/portal", replace: true });
+    } catch {
+      toast.error("Could not sign in. Check your connection and try again.");
+    } finally {
+      setBusy(false);
+    }
   };
 
 
