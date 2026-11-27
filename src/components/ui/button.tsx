@@ -3,9 +3,11 @@ import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
 
 import { cn } from "@/lib/utils";
+import { useControlPermission } from "@/components/portal/ModulePermissions";
+import type { ControlPermission } from "@/lib/permission-controls";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium cursor-pointer transition-colors focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 disabled:cursor-not-allowed [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 disabled:cursor-not-allowed [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
@@ -34,13 +36,32 @@ const buttonVariants = cva(
 export interface ButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement>, VariantProps<typeof buttonVariants> {
   asChild?: boolean;
+  permission?: ControlPermission;
 }
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, asChild = false, ...props }, ref) => {
+  ({ className, variant, size, asChild = false, permission, disabled, onClick, onKeyDown, ...props }, ref) => {
     const Comp = asChild ? Slot : "button";
+    const blocked = Boolean(disabled) || !useControlPermission(permission);
     return (
-      <Comp className={cn(buttonVariants({ variant, size, className }))} ref={ref} {...props} />
+      <Comp
+        className={cn(buttonVariants({ variant, size, className }), blocked && "pointer-events-none opacity-50 cursor-not-allowed")}
+        ref={ref}
+        {...props}
+        disabled={blocked}
+        aria-disabled={blocked || undefined}
+        tabIndex={asChild && blocked ? -1 : props.tabIndex}
+        onClick={(event) => {
+          if (blocked) { event.preventDefault(); event.stopPropagation(); return; }
+          onClick?.(event);
+        }}
+        onKeyDown={(event) => {
+          if (blocked && (event.key === "Enter" || event.key === " ")) {
+            event.preventDefault(); event.stopPropagation(); return;
+          }
+          onKeyDown?.(event);
+        }}
+      />
     );
   },
 );
