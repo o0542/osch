@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { defaultRules } from "@/lib/academic-rules";
+import { defaultRules, parseRules } from "@/lib/academic-rules";
 import {
   timetableSlotInputSchema,
   slotIdSchema,
@@ -109,6 +109,13 @@ describe("Timetable Schemas", () => {
 });
 
 describe("Timetable Helpers & Academic Grid", () => {
+  it("builds the initial grid before timetable rules have loaded", () => {
+    const grid = generateDailyGrid(parseRules(undefined));
+    expect(grid).toHaveLength(9);
+    expect(grid[0]?.startTime).toBe("07:30");
+    expect(grid[0]?.endTime).toBe("08:10");
+  });
+
   it("converts time to minutes and back accurately", () => {
     expect(timeToMinutes("08:30")).toBe(510);
     expect(minutesToTime(510)).toBe("08:30");

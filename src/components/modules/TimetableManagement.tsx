@@ -59,6 +59,7 @@ import {
   type PeriodSlot,
 } from "@/lib/timetable";
 import { subjectsForClass } from "@/lib/education-levels";
+import { parseRules } from "@/lib/academic-rules";
 import {
   listTimetableSlots,
   getTimetableAutoPopulationData,
