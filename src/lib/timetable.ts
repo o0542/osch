@@ -85,6 +85,43 @@ export function generateDailyGrid(
   return grid;
 }
 
+type ScheduledTiming = Pick<TimetableSlotInput, "dayOfWeek" | "startTime" | "endTime">;
+
+/** Saved intervals are authoritative; configured periods are only an empty-grid template. */
+export function generateTimetableGrid(
+  rules: AcademicRules,
+  slots: readonly ScheduledTiming[],
+): PeriodSlot[] {
+  if (slots.length === 0) return generateDailyGrid(rules);
+
+  const intervals = new Map<string, { startTime: string; endTime: string }>();
+  for (const slot of slots) {
+    const startTime = minutesToTime(timeToMinutes(slot.startTime));
+    const endTime = minutesToTime(timeToMinutes(slot.endTime));
+    intervals.set(`${startTime}-${endTime}`, { startTime, endTime });
+  }
+
+  return [...intervals.values()]
+    .sort((a, b) => timeToMinutes(a.startTime) - timeToMinutes(b.startTime)
+      || timeToMinutes(a.endTime) - timeToMinutes(b.endTime))
+    .map((interval, index) => ({
+      ...interval,
+      periodNumber: index + 1,
+      isBreak: false,
+      label: `Period ${index + 1}`,
+    }));
+}
+
+export function slotsForPeriod<T extends ScheduledTiming>(
+  slots: readonly T[],
+  day: DayOfWeek,
+  period: Pick<PeriodSlot, "startTime" | "endTime">,
+): T[] {
+  return slots.filter((slot) => slot.dayOfWeek === day
+    && timeToMinutes(slot.startTime) === timeToMinutes(period.startTime)
+    && timeToMinutes(slot.endTime) === timeToMinutes(period.endTime));
+}
+
 export function checkTimeOverlap(
   start1: string,
   end1: string,

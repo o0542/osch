@@ -55,8 +55,8 @@ import {
 } from "@/lib/timetable.schemas";
 import {
   formatTime12h,
-  generateDailyGrid,
-  type PeriodSlot,
+  generateTimetableGrid,
+  slotsForPeriod,
 } from "@/lib/timetable";
 import { subjectsForClass } from "@/lib/education-levels";
 import { parseRules } from "@/lib/academic-rules";
@@ -182,10 +182,6 @@ export function TimetableManagement() {
       : autoData.subjectCatalog.map((s: any) => s.name);
   }, [autoData, formClassName]);
 
-  const dailyGrid = useMemo(() => {
-    return generateDailyGrid(parseRules(autoData?.rules));
-  }, [autoData]);
-
   const filteredSlots = useMemo(() => {
     return slots.filter((s) => {
       if (selectedClass !== "all" && s.className !== selectedClass) return false;
@@ -193,6 +189,10 @@ export function TimetableManagement() {
       return true;
     });
   }, [slots, selectedClass, selectedTeacher]);
+
+  const dailyGrid = useMemo(() => {
+    return generateTimetableGrid(parseRules(autoData?.rules), filteredSlots);
+  }, [autoData, filteredSlots]);
 
   const openCreateModal = (day?: DayOfWeek, startTime?: string, endTime?: string) => {
     setEditingSlot(null);
@@ -438,7 +438,7 @@ export function TimetableManagement() {
                   }
 
                   return (
-                    <tr key={`period-${period.periodNumber}`}>
+                    <tr key={`period-${period.startTime}-${period.endTime}`}>
                       <td className="p-3 text-xs font-semibold text-muted-foreground">
                         <div>{period.label}</div>
                         <div className="text-[11px] font-normal text-muted-foreground">
@@ -446,12 +446,7 @@ export function TimetableManagement() {
                         </div>
                       </td>
                       {DAYS_OF_WEEK.slice(0, 5).map((day) => {
-                        const cellSlots = filteredSlots.filter(
-                          (s) =>
-                            s.dayOfWeek === day &&
-                            s.startTime >= period.startTime &&
-                            s.startTime < period.endTime,
-                        );
+                        const cellSlots = slotsForPeriod(filteredSlots, day, period);
 
                         return (
                           <td key={`${day}-${period.periodNumber}`} className="p-2 vertical-top hover:bg-muted/20 min-w-[150px]">

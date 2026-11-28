@@ -7,6 +7,8 @@ import {
 } from "@/lib/timetable.schemas";
 import {
   generateDailyGrid,
+  generateTimetableGrid,
+  slotsForPeriod,
   timeToMinutes,
   minutesToTime,
   formatTime12h,
@@ -128,10 +130,10 @@ describe("Timetable Helpers & Academic Grid", () => {
     const grid = generateDailyGrid(rules, 4);
 
     expect(grid.length).toBe(9); // 8 lessons + 1 break
-    expect(grid[0]!.startTime).toBe("07:30");
-    expect(grid[0]!.endTime).toBe("08:10");
-    expect(grid[4]!.isBreak).toBe(true);
-    expect(grid[4]!.label).toBe("Break / Recess");
+    expect(grid[0]?.startTime).toBe("07:30");
+    expect(grid[0]?.endTime).toBe("08:10");
+    expect(grid[4]?.isBreak).toBe(true);
+    expect(grid[4]?.label).toBe("Break / Recess");
   });
 
   it("detects time overlap correctly", () => {
@@ -220,5 +222,46 @@ describe("Timetable Helpers & Academic Grid", () => {
       existingSlots,
     );
     expect(noConflict.hasConflict).toBe(false);
+  });
+});
+
+describe("Saved timetable period times", () => {
+  const rules = defaultRules();
+
+  it("uses saved start and end times instead of configured period boundaries", () => {
+    const grid = generateTimetableGrid(rules, [
+      { dayOfWeek: "monday", startTime: "16:15:00", endTime: "17:25:00" },
+      { dayOfWeek: "tuesday", startTime: "10:15", endTime: "11:35" },
+    ]);
+    expect(grid.map(({ startTime, endTime }) => [startTime, endTime])).toEqual([
+      ["10:15", "11:35"], ["16:15", "17:25"],
+    ]);
+  });
+
+  it("deduplicates identical intervals but retains different end times", () => {
+    const grid = generateTimetableGrid(rules, [
+      { dayOfWeek: "monday", startTime: "09:00:00", endTime: "09:45:00" },
+      { dayOfWeek: "tuesday", startTime: "09:00", endTime: "09:45" },
+      { dayOfWeek: "wednesday", startTime: "09:00", endTime: "10:15" },
+    ]);
+    expect(grid.map(({ startTime, endTime }) => [startTime, endTime])).toEqual([
+      ["09:00", "09:45"], ["09:00", "10:15"],
+    ]);
+  });
+
+  it("places each slot only in its matching day and full saved interval", () => {
+    const slots = [
+      { id: "short", dayOfWeek: "monday" as const, startTime: "09:00:00", endTime: "09:45:00" },
+      { id: "long", dayOfWeek: "monday" as const, startTime: "09:00", endTime: "10:15" },
+      { id: "other-day", dayOfWeek: "tuesday" as const, startTime: "09:00", endTime: "09:45" },
+    ];
+    expect(slotsForPeriod(slots, "monday", { startTime: "09:00", endTime: "09:45" })
+      .map((slot) => slot.id)).toEqual(["short"]);
+    expect(slotsForPeriod(slots, "monday", { startTime: "09:00", endTime: "10:15" })
+      .map((slot) => slot.id)).toEqual(["long"]);
+  });
+
+  it("keeps central academic rules as the template when no slots are scheduled", () => {
+    expect(generateTimetableGrid(rules, [])).toEqual(generateDailyGrid(rules));
   });
 });
