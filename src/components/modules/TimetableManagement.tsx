@@ -55,6 +55,7 @@ import {
 } from "@/lib/timetable.schemas";
 import {
   formatTime12h,
+  generateDailyGrid,
   generateTimetableGrid,
   slotsForPeriod,
 } from "@/lib/timetable";
@@ -113,8 +114,8 @@ export function TimetableManagement() {
   const [formClassName, setFormClassName] = useState("");
   const [formSubject, setFormSubject] = useState("");
   const [formDayOfWeek, setFormDayOfWeek] = useState<DayOfWeek>("monday");
-  const [formStartTime, setFormStartTime] = useState("08:00");
-  const [formEndTime, setFormEndTime] = useState("08:40");
+  const [formStartTime, setFormStartTime] = useState("");
+  const [formEndTime, setFormEndTime] = useState("");
   const [formRoomNumber, setFormRoomNumber] = useState("");
   const [formTeacherId, setFormTeacherId] = useState("");
   const [formEventType, setFormEventType] = useState<TimetableEventType>("class");
@@ -199,8 +200,9 @@ export function TimetableManagement() {
     setFormClassName(selectedClass !== "all" ? selectedClass : autoData?.classes?.[0]?.name || "");
     setFormSubject("");
     setFormDayOfWeek(day || "monday");
-    setFormStartTime(startTime || "08:00");
-    setFormEndTime(endTime || "08:40");
+    const firstPeriod = generateDailyGrid(parseRules(autoData?.rules))[0];
+    setFormStartTime(startTime || firstPeriod?.startTime || "");
+    setFormEndTime(endTime || firstPeriod?.endTime || "");
     setFormRoomNumber("");
     setFormTeacherId(profile?.id || "");
     setFormEventType("class");
@@ -426,7 +428,7 @@ export function TimetableManagement() {
                 {dailyGrid.map((period) => {
                   if (period.isBreak) {
                     return (
-                      <tr key={`break-${period.startTime}`} className="bg-muted/30">
+                      <tr key={`break-${period.startTime}-${period.endTime}`} className="bg-muted/30">
                         <td className="p-3 text-xs font-semibold text-muted-foreground">
                           {formatTime12h(period.startTime)} - {formatTime12h(period.endTime)}
                         </td>

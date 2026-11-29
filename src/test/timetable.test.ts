@@ -228,25 +228,34 @@ describe("Timetable Helpers & Academic Grid", () => {
 describe("Saved timetable period times", () => {
   const rules = defaultRules();
 
-  it("uses saved start and end times instead of configured period boundaries", () => {
+  const times = (grid: ReturnType<typeof generateTimetableGrid>) =>
+    grid.filter((p) => !p.isBreak).map(({ startTime, endTime }) => `${startTime}-${endTime}`);
+
+  it("shows a scheduled slot's saved start and end time, not the configured period", () => {
     const grid = generateTimetableGrid(rules, [
-      { dayOfWeek: "monday", startTime: "16:15:00", endTime: "17:25:00" },
-      { dayOfWeek: "tuesday", startTime: "10:15", endTime: "11:35" },
+      { dayOfWeek: "monday", startTime: "07:45:00", endTime: "08:35:00" },
     ]);
-    expect(grid.map(({ startTime, endTime }) => [startTime, endTime])).toEqual([
-      ["10:15", "11:35"], ["16:15", "17:25"],
-    ]);
+    expect(times(grid)).toContain("07:45-08:35");
+    // The configured 07:30-08:10 and 08:10-08:50 periods overlap it, so they are replaced.
+    expect(times(grid)).not.toContain("07:30-08:10");
+    expect(times(grid)).not.toContain("08:10-08:50");
+    expect(grid[0]).toMatchObject({ startTime: "07:45", endTime: "08:35", label: "Period 1" });
   });
 
-  it("deduplicates identical intervals but retains different end times", () => {
+  it("adds a row for a slot scheduled outside the configured school day", () => {
+    const grid = generateTimetableGrid(rules, [
+      { dayOfWeek: "monday", startTime: "16:15", endTime: "17:25" },
+    ]);
+    expect(times(grid).at(-1)).toBe("16:15-17:25");
+  });
+
+  it("gives identical intervals one row and different end times their own rows", () => {
     const grid = generateTimetableGrid(rules, [
       { dayOfWeek: "monday", startTime: "09:00:00", endTime: "09:45:00" },
       { dayOfWeek: "tuesday", startTime: "09:00", endTime: "09:45" },
       { dayOfWeek: "wednesday", startTime: "09:00", endTime: "10:15" },
     ]);
-    expect(grid.map(({ startTime, endTime }) => [startTime, endTime])).toEqual([
-      ["09:00", "09:45"], ["09:00", "10:15"],
-    ]);
+    expect(times(grid).filter((t) => t.startsWith("09:00"))).toEqual(["09:00-09:45", "09:00-10:15"]);
   });
 
   it("places each slot only in its matching day and full saved interval", () => {

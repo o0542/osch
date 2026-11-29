@@ -87,29 +87,37 @@ export function generateDailyGrid(
 
 type ScheduledTiming = Pick<TimetableSlotInput, "dayOfWeek" | "startTime" | "endTime">;
 
-/** Saved intervals are authoritative; configured periods are only an empty-grid template. */
+/**
+ * Rows of the weekly grid. Every scheduled slot gets a row carrying its own saved
+ * start and end time; configured periods only fill the hours nothing is scheduled in.
+ */
 export function generateTimetableGrid(
   rules: AcademicRules,
   slots: readonly ScheduledTiming[],
 ): PeriodSlot[] {
-  if (slots.length === 0) return generateDailyGrid(rules);
+  const template = generateDailyGrid(rules);
+  if (slots.length === 0) return template;
 
-  const intervals = new Map<string, { startTime: string; endTime: string }>();
+  const scheduled = new Map<string, { startTime: string; endTime: string }>();
   for (const slot of slots) {
     const startTime = minutesToTime(timeToMinutes(slot.startTime));
     const endTime = minutesToTime(timeToMinutes(slot.endTime));
-    intervals.set(`${startTime}-${endTime}`, { startTime, endTime });
+    scheduled.set(`${startTime}-${endTime}`, { startTime, endTime });
   }
+  const saved = [...scheduled.values()];
+  const free = template.filter((period) =>
+    !saved.some((s) => checkTimeOverlap(period.startTime, period.endTime, s.startTime, s.endTime)));
 
-  return [...intervals.values()]
-    .sort((a, b) => timeToMinutes(a.startTime) - timeToMinutes(b.startTime)
-      || timeToMinutes(a.endTime) - timeToMinutes(b.endTime))
-    .map((interval, index) => ({
-      ...interval,
-      periodNumber: index + 1,
-      isBreak: false,
-      label: `Period ${index + 1}`,
-    }));
+  let periodNumber = 0;
+  return [
+    ...saved.map((s) => ({ ...s, isBreak: false })),
+    ...free.map((p) => ({ startTime: p.startTime, endTime: p.endTime, isBreak: p.isBreak })),
+  ]
+    .sort((x, y) => timeToMinutes(x.startTime) - timeToMinutes(y.startTime)
+      || timeToMinutes(x.endTime) - timeToMinutes(y.endTime))
+    .map((row) => row.isBreak
+      ? { ...row, periodNumber: 0, label: "Break / Recess" }
+      : { ...row, periodNumber: ++periodNumber, label: `Period ${periodNumber}` });
 }
 
 export function slotsForPeriod<T extends ScheduledTiming>(
