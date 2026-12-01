@@ -444,6 +444,8 @@ export function formatGenderAggregation(
   riskEvaluations: RiskEvaluationResult[],
   subjects: string[],
   minSampleSize = 3,
+  /** Configured pass mark; null (rule deleted) means no proficiency rate. */
+  passMark: number | null = null,
 ): GenderPerformanceSummary {
   const genderStudents = students.filter(
     (s) => s.gender.trim().toLowerCase() === gender.trim().toLowerCase(),
@@ -489,9 +491,10 @@ export function formatGenderAggregation(
   const atRiskPercent =
     studentCount > 0 ? Math.round((atRiskCount / studentCount) * 100) : 0;
 
-  const proficientCount = validScores.filter((s) => s >= 50).length;
   const proficiencyRate =
-    validScores.length > 0 ? Math.round((proficientCount / validScores.length) * 100) : null;
+    passMark !== null && validScores.length > 0
+      ? Math.round((validScores.filter((s) => s >= passMark).length / validScores.length) * 100)
+      : null;
 
   return {
     gender,

@@ -150,6 +150,9 @@ export const saveTimetableSlot = createServerFn({ method: "POST" })
     if (data.term) {
       await assertPeriodOpen(context.supabase, { period: data.term });
     }
+    if (data.specificDate) {
+      await assertPeriodOpen(context.supabase, { date: data.specificDate, allowUpcoming: true });
+    }
 
     const school = await resolveProvisionedSchool(context.supabase);
     const scope = await loadTeachingScope(context.supabase, context.userId);

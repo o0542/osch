@@ -1,6 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { parseRules, RULES_FEATURE_KEY } from "@/lib/academic-rules";
+import { gradeFromBands, num, parseRules, RULES_FEATURE_KEY, type GradeBand } from "@/lib/academic-rules";
+import { withStatus } from "@/lib/academic-calendar";
+import { loadCalendar } from "@/lib/academic-calendar.server";
 import { loadTeachingScope } from "@/lib/teaching.server";
 import {
   addInterventionNoteSchema,
@@ -39,6 +41,30 @@ export function parsePerformanceRiskRules(raw: unknown) {
         smallGroupDisclosureLimit: 3,
         version: 1,
       };
+}
+
+const UNASSIGNED_LEVEL = "Unassigned";
+const UNASSIGNED_PERIOD = "Unassigned";
+/** Chart colours only (presentation), highest band first. */
+const BAND_COLORS = ["#10b981", "#3b82f6", "#6366f1", "#f59e0b", "#f97316", "#ef4444", "#64748b"];
+
+/** One bucket per configured grade band (highest first), so the chart follows Academic Configuration. */
+function distributionByGradeBand(bands: GradeBand[], averages: number[]) {
+  const sorted = [...bands].sort((a, b) => b.min - a.min);
+  return sorted.map((band, i) => ({
+    name: `${band.grade}${band.level ? ` · ${band.level}` : ""} (${band.min}%+)`,
+    count: averages.filter((s) => gradeFromBands(bands, s).min === band.min).length,
+    color: BAND_COLORS[i % BAND_COLORS.length] ?? "#3b82f6",
+  }));
+}
+
+/** Calendar order first; names the calendar no longer has follow alphabetically. */
+function orderPeriods(names: string[], calendarOrder: string[]) {
+  const rank = (n: string) => {
+    const i = calendarOrder.findIndex((c) => c.toLowerCase() === n.toLowerCase());
+    return i < 0 ? calendarOrder.length : i;
+  };
+  return [...names].sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
 }
 
 /**
@@ -89,7 +115,7 @@ export const getPerformanceTrackerOverview = createServerFn({ method: "GET" })
     // Build class level_code lookup map
     const classLevelMap = new Map<string, string>();
     (classesRes.data ?? []).forEach((c) => {
-      classLevelMap.set(c.name.toLowerCase(), c.level_code || "Primary");
+      classLevelMap.set(c.name.toLowerCase(), c.level_code || UNASSIGNED_LEVEL);
     });
 
     // Apply filters
@@ -106,7 +132,7 @@ export const getPerformanceTrackerOverview = createServerFn({ method: "GET" })
     }
     if (data.educationLevel) {
       filteredStudents = filteredStudents.filter((s) => {
-        const level = classLevelMap.get(s.class_admitted.toLowerCase()) || "Primary";
+        const level = classLevelMap.get(s.class_admitted.toLowerCase()) || UNASSIGNED_LEVEL;
         return level.toLowerCase() === data.educationLevel?.toLowerCase();
       });
     }
@@ -158,7 +184,7 @@ export const getPerformanceTrackerOverview = createServerFn({ method: "GET" })
       admissionNumber: s.admission_number ?? "",
       className: s.class_admitted ?? "",
       gender: s.gender || "Other",
-      educationLevel: classLevelMap.get(s.class_admitted.toLowerCase()) || "Primary",
+      educationLevel: classLevelMap.get(s.class_admitted.toLowerCase()) || UNASSIGNED_LEVEL,
     }));
 
     // Calculate student overall scores & risk evaluations
@@ -193,11 +219,11 @@ export const getPerformanceTrackerOverview = createServerFn({ method: "GET" })
         ? Math.round((studentAverages.reduce((a, b) => a + b, 0) / studentAverages.length) * 10) / 10
         : null;
 
-    const passMark = Number(academicRules.assessment.find((r) => r.key === "pass-mark")?.value ?? 50);
-    const proficientStudents = studentAverages.filter((avg) => avg >= passMark).length;
+    // Configured pass mark; a deleted rule means pass rates are not reported.
+    const passMark = num(academicRules, "assessment", "pass-mark");
     const proficiencyRate =
-      studentAverages.length > 0
-        ? Math.round((proficientStudents / studentAverages.length) * 100)
+      passMark !== null && studentAverages.length > 0
+        ? Math.round((studentAverages.filter((avg) => avg >= passMark).length / studentAverages.length) * 100)
         : null;
 
     const overallAttendance = calculateAttendanceRate(
@@ -207,12 +233,7 @@ export const getPerformanceTrackerOverview = createServerFn({ method: "GET" })
     const atRiskCount = riskEvaluations.filter((r) => r.riskSeverity !== "none").length;
 
     // Score distribution categories (Exceeding, Proficient, Developing, Below Basic)
-    const scoreDistribution = [
-      { name: "Exceeding (>= 80%)", count: studentAverages.filter((s) => s >= 80).length, color: "#10b981" },
-      { name: "Proficient (60-79%)", count: studentAverages.filter((s) => s >= 60 && s < 80).length, color: "#3b82f6" },
-      { name: "Developing (40-59%)", count: studentAverages.filter((s) => s >= 40 && s < 60).length, color: "#f59e0b" },
-      { name: "Below Basic (< 40%)", count: studentAverages.filter((s) => s < 40).length, color: "#ef4444" },
-    ];
+    const scoreDistribution = distributionByGradeBand(academicRules.gradeBands, studentAverages);
 
     // Subject mastery breakdown
     const subjectMastery = allSubjects.map((subj) => {
@@ -231,7 +252,7 @@ export const getPerformanceTrackerOverview = createServerFn({ method: "GET" })
         avgScore: avg,
         studentCount: subjScores.length,
         passRate:
-          subjScores.length > 0
+          passMark !== null && subjScores.length > 0
             ? Math.round((subjScores.filter((s) => s >= passMark).length / subjScores.length) * 100)
             : null,
       };
@@ -261,7 +282,7 @@ export const getPerformanceTrackerOverview = createServerFn({ method: "GET" })
     const assessmentTypeBreakdown = calculateAssessmentTypeBreakdown(filteredScores);
 
     // Educational level comparison (Primary vs JHS vs SHS)
-    const levelSet = new Set(rawStudents.map((s) => s.educationLevel || "Primary"));
+    const levelSet = new Set(rawStudents.map((s) => s.educationLevel || UNASSIGNED_LEVEL));
     const educationLevelPerformance = [...levelSet].map((lvl) => {
       const levelStudents = rawStudents.filter((s) => s.educationLevel === lvl);
       const levelStudentIds = new Set(levelStudents.map((s) => s.id));
@@ -329,7 +350,7 @@ export const getLongitudinalProgressData = createServerFn({ method: "GET" })
     // Group scores by term
     const termMap = new Map<string, ScoreItem[]>();
     for (const sc of scoresRes.data ?? []) {
-      const termKey = sc.term || "Term 1";
+      const termKey = sc.term || UNASSIGNED_PERIOD;
       if (!termMap.has(termKey)) termMap.set(termKey, []);
       termMap.get(termKey)!.push({
         admissionId: sc.admission_id,
@@ -342,7 +363,9 @@ export const getLongitudinalProgressData = createServerFn({ method: "GET" })
       });
     }
 
-    const terms = [...termMap.keys()].sort();
+    // Order periods by the academic calendar, not alphabetically.
+    const calendar = await loadCalendar(supabase);
+    const terms = orderPeriods([...termMap.keys()], calendar ? withStatus(calendar).map((p) => p.name) : []);
     const subjects = [...new Set((scoresRes.data ?? []).map((s) => s.subject))];
 
     const progressTrend = terms.map((term) => {
@@ -488,7 +511,14 @@ export const getCrossAnalyticsData = createServerFn({ method: "GET" })
 
     const genders = ["Male", "Female", "Other"];
     const genderSummaries = genders.map((g) =>
-      formatGenderAggregation(g, students, riskEvaluations, subjects, riskRules.smallGroupDisclosureLimit),
+      formatGenderAggregation(
+        g,
+        students,
+        riskEvaluations,
+        subjects,
+        riskRules.smallGroupDisclosureLimit,
+        num(academicRules, "assessment", "pass-mark"),
+      ),
     );
 
     return {

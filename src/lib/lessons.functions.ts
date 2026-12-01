@@ -280,6 +280,7 @@ export const completeLesson = createServerFn({ method: "POST" })
       .single();
 
     if (error || !lesson) throw new Error("Lesson not found.");
+    if (lesson.term) await assertPeriodOpen(context.supabase, { period: lesson.term });
 
     // If lesson requires a completion quiz, check quiz submission & score
     if (lesson.quiz_id) {
@@ -294,7 +295,7 @@ export const completeLesson = createServerFn({ method: "POST" })
         throw new Error("You must complete and pass the lesson quiz before marking this lesson as finished.");
       }
 
-      const passMark = Number(lesson.exams_quizzes?.pass_mark ?? 50);
+      const passMark = Number(lesson.exams_quizzes?.pass_mark ?? 0);
       if (Number(submission.total_score) < passMark) {
         throw new Error(`Your quiz score (${submission.total_score}) is below the pass mark (${passMark}). Please retake the quiz.`);
       }

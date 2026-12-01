@@ -63,6 +63,10 @@ import {
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
+import { useAcademicCalendar } from "@/hooks/useAcademicCalendar";
+import { useSchoolClasses } from "@/hooks/useSchoolClasses";
+import { useOperationsRules } from "@/hooks/useOperationsRules";
+import { opsList } from "@/lib/operations-rules";
 import {
   getPerformanceTrackerOverview,
   getLongitudinalProgressData,
@@ -84,14 +88,32 @@ export function PerformanceTrackerManagement() {
 
   // Filters State
   const [filters, setFilters] = useState<TrackerFilter>({
-    academicYear: "2024/2025",
-    term: "Term 1",
+    academicYear: "",
+    term: "",
     educationLevel: "",
     className: "",
     subject: "",
     gender: "",
     assessmentType: "",
   });
+
+  // Periods, year, levels, classes and genders all come from configuration.
+  const academicCalendar = useAcademicCalendar();
+  const { classes: schoolClasses, levels: schoolLevels } = useSchoolClasses();
+  const genderOptions = opsList(useOperationsRules(), "genders");
+  const currentPeriodName = academicCalendar.current?.name ?? "";
+  const configuredYear = academicCalendar.calendar.academicYear;
+  const periodNames = academicCalendar.periods.map((p) => p.name).join("|");
+  useEffect(() => {
+    setFilters((f) => {
+      const known = periodNames.split("|").includes(f.term ?? "");
+      if (known && f.academicYear === configuredYear) return f;
+      return { ...f, term: known ? f.term : currentPeriodName, academicYear: configuredYear };
+    });
+  }, [periodNames, currentPeriodName, configuredYear]);
+  const classChoices = schoolClasses.filter(
+    (c) => !filters.educationLevel || c.levelCode === filters.educationLevel,
+  );
 
   const [loading, setLoading] = useState(true);
   const [overviewData, setOverviewData] = useState<any>(null);
@@ -178,8 +200,8 @@ export function PerformanceTrackerManagement() {
       await createInterventionPlan({
         data: {
           admissionId: targetStudentRisk.admissionId,
-          term: filters.term || "Term 1",
-          academicYear: filters.academicYear || "2024/2025",
+          term: filters.term || currentPeriodName,
+          academicYear: filters.academicYear || configuredYear,
           subject: filters.subject || "",
           riskIndicators: targetStudentRisk.reasons,
           baselinePerformance: targetStudentRisk.overallScore || 0,
@@ -244,7 +266,7 @@ export function PerformanceTrackerManagement() {
         <div className="flex flex-wrap items-center gap-2 sm:gap-3">
           {/* Academic Year */}
           <Select
-            value={filters.academicYear || "2024/2025"}
+            value={filters.academicYear || configuredYear}
             onValueChange={(v) => setFilters((f) => ({ ...f, academicYear: v }))}
           >
             <SelectTrigger className="w-32">
@@ -252,24 +274,24 @@ export function PerformanceTrackerManagement() {
               <SelectValue placeholder="Year" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="2024/2025">2024/2025</SelectItem>
-              <SelectItem value="2023/2024">2023/2024</SelectItem>
-              <SelectItem value="2022/2023">2022/2023</SelectItem>
+              <SelectItem value={configuredYear}>{configuredYear}</SelectItem>
             </SelectContent>
           </Select>
 
           {/* Term */}
           <Select
-            value={filters.term || "Term 1"}
+            value={filters.term || currentPeriodName}
             onValueChange={(v) => setFilters((f) => ({ ...f, term: v }))}
           >
             <SelectTrigger className="w-28">
-              <SelectValue placeholder="Term" />
+              <SelectValue placeholder={academicCalendar.labels.singular} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="Term 1">Term 1</SelectItem>
-              <SelectItem value="Term 2">Term 2</SelectItem>
-              <SelectItem value="Term 3">Term 3</SelectItem>
+              {academicCalendar.periods.map((p) => (
+                <SelectItem key={p.name} value={p.name}>
+                  {p.name}
+                </SelectItem>
+              ))}
             </SelectContent>
           </Select>
 
@@ -286,9 +308,11 @@ export function PerformanceTrackerManagement() {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all_levels">All Levels</SelectItem>
-              <SelectItem value="Primary">Primary</SelectItem>
-              <SelectItem value="JHS">JHS</SelectItem>
-              <SelectItem value="SHS">SHS</SelectItem>
+              {schoolLevels.map((l) => (
+                <SelectItem key={l.code} value={l.code}>
+                  {l.name}
+                </SelectItem>
+              ))}
             </SelectContent>
           </Select>
 
@@ -305,11 +329,11 @@ export function PerformanceTrackerManagement() {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all_classes">All Classes</SelectItem>
-              <SelectItem value="Primary 1">Primary 1</SelectItem>
-              <SelectItem value="Primary 2">Primary 2</SelectItem>
-              <SelectItem value="JHS 1">JHS 1</SelectItem>
-              <SelectItem value="JHS 2">JHS 2</SelectItem>
-              <SelectItem value="SHS 1">SHS 1</SelectItem>
+              {classChoices.map((c) => (
+                <SelectItem key={c.id} value={c.name}>
+                  {c.name}
+                </SelectItem>
+              ))}
             </SelectContent>
           </Select>
 
@@ -326,8 +350,11 @@ export function PerformanceTrackerManagement() {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all_genders">All Genders</SelectItem>
-              <SelectItem value="Male">Male</SelectItem>
-              <SelectItem value="Female">Female</SelectItem>
+              {genderOptions.map((g) => (
+                <SelectItem key={g} value={g}>
+                  {g}
+                </SelectItem>
+              ))}
             </SelectContent>
           </Select>
 
@@ -420,7 +447,9 @@ export function PerformanceTrackerManagement() {
                     : "—"}
                 </h3>
                 <p className="text-xs text-muted-foreground mt-1">
-                  Meeting pass mark ({overviewData?.kpis?.passMark ?? 50}%)
+                  {typeof overviewData?.kpis?.passMark === "number"
+                    ? `Meeting pass mark (${overviewData.kpis.passMark}%)`
+                    : "No pass mark configured"}
                 </p>
               </div>
               <span className="p-3 bg-emerald-500/10 text-emerald-600 rounded-xl">

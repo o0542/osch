@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { assertPeriodOpen } from "@/lib/academic-calendar.server";
+import { assertPeriodOpen, loadRules } from "@/lib/academic-calendar.server";
+import { assessmentTypeFor } from "@/lib/academic-rules";
 import { assertTeaches, loadTeachingScope } from "@/lib/teaching.server";
 import {
   examIdSchema,
@@ -274,6 +275,13 @@ export const submitExamAnswers = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => submitExamSchema.parse(d))
   .handler(async ({ data, context }) => {
+    const { data: examPeriod } = await context.supabase
+      .from("exams_quizzes")
+      .select("term")
+      .eq("id", data.examId)
+      .maybeSingle();
+    if (examPeriod?.term) await assertPeriodOpen(context.supabase, { period: examPeriod.term });
+
     const { data: questions } = await context.supabase
       .from("exam_questions")
       .select("*")
@@ -345,7 +353,7 @@ export const gradeSubmission = createServerFn({ method: "POST" })
 
     const { data: sub } = await context.supabase
       .from("exam_submissions")
-      .select("*, exams_quizzes(class_name, subject)")
+      .select("*, exams_quizzes(class_name, subject, term)")
       .eq("id", data.submissionId)
       .single();
 
@@ -353,6 +361,7 @@ export const gradeSubmission = createServerFn({ method: "POST" })
 
     const examInfo = sub.exams_quizzes as any;
     assertTeaches(scope, examInfo.class_name, examInfo.subject);
+    if (examInfo.term) await assertPeriodOpen(context.supabase, { period: examInfo.term });
 
     for (const g of data.gradedAnswers) {
       await context.supabase
@@ -405,7 +414,14 @@ export const syncExamToAssessment = createServerFn({ method: "POST" })
     assertTeaches(scope, exam.class_name, exam.subject);
     await assertPeriodOpen(context.supabase, { period: exam.term });
 
-    const assessmentType = exam.exam_type === "quiz" ? "Quiz" : "Exam";
+    // Record under a type Academic Configuration actually offers.
+    const assessmentType = assessmentTypeFor(
+      await loadRules(context.supabase),
+      exam.exam_type === "quiz" ? "quiz" : "exam",
+    );
+    if (!assessmentType) {
+      throw new Error("No active assessment type is configured for this in Academic Configuration.");
+    }
 
     const { error } = await context.supabase.from("student_assessments").insert({
       admission_id: sub.admission_id,

@@ -3,6 +3,10 @@ import { useSession } from "@/hooks/useSession";
 import { useSchoolName } from "@/hooks/useSchoolName";
 import { useSchoolClasses } from "@/hooks/useSchoolClasses";
 import { useSubjectOptions } from "@/hooks/useSubjectOptions";
+import { useAcademicCalendar } from "@/hooks/useAcademicCalendar";
+import { useAcademicRules } from "@/hooks/useAcademicRules";
+import { defaultPassMark } from "@/lib/academic-rules";
+import { PeriodSelect } from "@/components/portal/PeriodFields";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -98,7 +102,10 @@ export function LessonsManagement() {
   const [formContent, setFormContent] = useState("");
   const [formClassName, setFormClassName] = useState("");
   const [formSubject, setFormSubject] = useState("");
-  const [formTerm, setFormTerm] = useState("Term 1");
+  const academicCalendar = useAcademicCalendar();
+  const currentPeriodName = academicCalendar.current?.name ?? "";
+  const academicRules = useAcademicRules();
+  const [formTerm, setFormTerm] = useState("");
   const [formIntroVideoUrl, setFormIntroVideoUrl] = useState("");
   const [formStatus, setFormStatus] = useState<"draft" | "published" | "archived">("draft");
   const [formQuizMode, setFormQuizMode] = useState<"none" | "existing" | "new">("none");
@@ -109,7 +116,9 @@ export function LessonsManagement() {
 
   // Inline quiz building
   const [quizTitle, setQuizTitle] = useState("");
-  const [quizPassMark, setQuizPassMark] = useState(50);
+  const [quizPassMarkInput, setQuizPassMark] = useState<number | null>(null);
+  /** Starts from the configured pass mark until the teacher types one. */
+  const quizPassMark = quizPassMarkInput ?? defaultPassMark(academicRules);
   const [quizQuestions, setQuizQuestions] = useState<QuestionInput[]>([
     {
       questionText: "",
@@ -198,7 +207,7 @@ export function LessonsManagement() {
   const progressPercent = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
 
   async function handleOpenCreate(lessonToEdit?: any) {
-    const defaultClass = formClassesOptions[0] || availableClasses[0] || "Primary 1";
+    const defaultClass = formClassesOptions[0] || availableClasses[0] || "";
     const defaultSubject =
       formSubjectsOptions[0] || availableSubjects[0] || "Mathematics";
 
@@ -209,7 +218,7 @@ export function LessonsManagement() {
       setFormContent(lessonToEdit.content);
       setFormClassName(lessonToEdit.class_name);
       setFormSubject(lessonToEdit.subject);
-      setFormTerm(lessonToEdit.term || "Term 1");
+      setFormTerm(lessonToEdit.term || currentPeriodName);
       setFormIntroVideoUrl(lessonToEdit.intro_video_url || "");
       setFormStatus(lessonToEdit.status);
       setFormQuizId(lessonToEdit.quiz_id || null);
@@ -221,7 +230,7 @@ export function LessonsManagement() {
       setFormContent("");
       setFormClassName(defaultClass);
       setFormSubject(defaultSubject);
-      setFormTerm("Term 1");
+      setFormTerm(currentPeriodName);
       setFormIntroVideoUrl("");
       setFormStatus("draft");
       setFormQuizMode("none");
@@ -795,11 +804,7 @@ export function LessonsManagement() {
 
               <div className="space-y-2">
                 <Label>Academic Term / Period</Label>
-                <Input
-                  value={formTerm}
-                  onChange={(e) => setFormTerm(e.target.value)}
-                  placeholder="e.g. Term 1"
-                />
+                <PeriodSelect value={formTerm} onChange={setFormTerm} />
               </div>
             </div>
 

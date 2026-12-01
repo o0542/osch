@@ -201,3 +201,43 @@ export function categoryOf(r: Pick<AcademicRules, "assessmentTypes">, type: stri
 export function percentOf(score: number, outOf: number) {
   return outOf > 0 ? (score / outOf) * 100 : 0;
 }
+
+const ruleDefault = (section: RuleSection, key: string) => {
+  const v = DEFAULT_RULES[section].find((x) => x.key === key)?.value;
+  return typeof v === "number" ? v : 0;
+};
+
+/** Starting "out of" for a new task, quiz or exam. A total is always needed, so a deleted rule uses the shipped default. */
+export function defaultOutOf(r: Pick<AcademicRules, RuleSection>) {
+  return num(r, "assessment", "default-out-of") ?? ruleDefault("assessment", "default-out-of");
+}
+
+/** Starting pass mark in marks for a total (configured pass % of it); 0 when the pass-mark rule is deleted. */
+export function defaultPassMark(r: Pick<AcademicRules, RuleSection>, total = 100) {
+  const pct = num(r, "assessment", "pass-mark");
+  return pct === null ? 0 : Math.round((total * pct) / 100);
+}
+
+/**
+ * The configured assessment type an exam or quiz records under: the active
+ * type of that name, else the first active type of its category; null when
+ * Academic Configuration offers none (the score must not be recorded).
+ */
+export function assessmentTypeFor(r: Pick<AcademicRules, "assessmentTypes">, kind: "exam" | "quiz") {
+  const active = r.assessmentTypes.filter((t) => t.active);
+  const named = active.find((t) => t.name.toLowerCase() === kind);
+  if (named) return named.name;
+  return active.find((t) => t.category === (kind === "exam" ? "exam" : "class"))?.name ?? null;
+}
+
+/** Timetable rule values; the grid cannot be drawn without them, so deleted rules use the shipped defaults. */
+export function timetableShape(r: AcademicRules) {
+  const start = findRule(r, "timetable", "day-start")?.value;
+  const fallbackStart = DEFAULT_RULES.timetable.find((x) => x.key === "day-start")?.value;
+  return {
+    dayStart: typeof start === "string" ? start : String(fallbackStart ?? ""),
+    lessonLength: num(r, "timetable", "lesson-length") ?? ruleDefault("timetable", "lesson-length"),
+    lessonsPerDay: num(r, "timetable", "lessons-per-day") ?? ruleDefault("timetable", "lessons-per-day"),
+    breakLength: num(r, "timetable", "break-length") ?? ruleDefault("timetable", "break-length"),
+  };
+}

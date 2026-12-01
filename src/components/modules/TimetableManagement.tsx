@@ -60,7 +60,8 @@ import {
   slotsForPeriod,
 } from "@/lib/timetable";
 import { subjectsForClass } from "@/lib/education-levels";
-import { parseRules } from "@/lib/academic-rules";
+import { defaultPassMark, parseRules } from "@/lib/academic-rules";
+import { currentPeriod } from "@/lib/academic-calendar";
 import {
   listTimetableSlots,
   getTimetableAutoPopulationData,
@@ -128,7 +129,9 @@ export function TimetableManagement() {
   const [inlineQuizTitle, setInlineQuizTitle] = useState("");
   const [inlineQuizDesc, setInlineQuizDesc] = useState("");
   const [inlineQuizDuration, setInlineQuizDuration] = useState(30);
-  const [inlineQuizPassMark, setInlineQuizPassMark] = useState(50);
+  const [inlineQuizPassMarkInput, setInlineQuizPassMark] = useState<number | null>(null);
+  /** Starts from the configured pass mark until the teacher types one. */
+  const inlineQuizPassMark = inlineQuizPassMarkInput ?? defaultPassMark(parseRules(autoData?.rules));
   const [inlineQuizQuestions, setInlineQuizQuestions] = useState<
     { questionText: string; questionType: string; points: number; options: string[]; correctAnswer: string; explanation: string }[]
   >([
@@ -283,9 +286,7 @@ export function TimetableManagement() {
         };
       }
 
-      const activeTerm = autoData?.calendar?.periods?.find(
-        (p: any) => p.status === "active" || p.status === "upcoming",
-      )?.name || "";
+      const activeTerm = autoData?.calendar ? (currentPeriod(autoData.calendar)?.name ?? "") : "";
 
       await saveTimetableSlot({
         data: {

@@ -1,5 +1,5 @@
 import type { AcademicRules } from "@/lib/academic-rules";
-import { num, findRule } from "@/lib/academic-rules";
+import { timetableShape } from "@/lib/academic-rules";
 import type { DayOfWeek, TimetableSlotInput } from "@/lib/timetable.schemas";
 
 export interface PeriodSlot {
@@ -44,12 +44,7 @@ export function generateDailyGrid(
   rules: AcademicRules,
   breakAfterPeriod = 4,
 ): PeriodSlot[] {
-  const dayStartRule = findRule(rules, "timetable", "day-start")?.value;
-  const dayStartStr = typeof dayStartRule === "string" ? dayStartRule : "08:00";
-
-  const lessonLength = num(rules, "timetable", "lesson-length") ?? 40;
-  const lessonsPerDay = num(rules, "timetable", "lessons-per-day") ?? 8;
-  const breakLength = num(rules, "timetable", "break-length") ?? 30;
+  const { dayStart: dayStartStr, lessonLength, lessonsPerDay, breakLength } = timetableShape(rules);
 
   let currentMin = timeToMinutes(dayStartStr);
   const grid: PeriodSlot[] = [];

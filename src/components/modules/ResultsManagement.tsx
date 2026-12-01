@@ -20,6 +20,8 @@ import {
 import { useSession } from "@/hooks/useSession";
 import { useSchoolClasses } from "@/hooks/useSchoolClasses";
 import { useSchoolName } from "@/hooks/useSchoolName";
+import { useAcademicCalendar } from "@/hooks/useAcademicCalendar";
+import { STATUS_LABEL } from "@/lib/academic-calendar";
 import { SchoolLogo } from "@/components/branding/SchoolLogo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -47,7 +49,10 @@ export function ResultsManagement() {
 
   const { classes: classOptions } = useSchoolClasses();
   const [selectedClass, setSelectedClass] = useState<string>("");
-  const [selectedTerm, setSelectedTerm] = useState<string>("First Term");
+  const academicCalendar = useAcademicCalendar();
+  const [pickedTerm, setSelectedTerm] = useState<string>("");
+  /** The chosen period, or the calendar's current one until the user picks. */
+  const selectedTerm = pickedTerm || academicCalendar.current?.name || "";
   const [searchTerm, setSearchTerm] = useState<string>("");
 
   // Set initial class when options load
@@ -173,15 +178,17 @@ export function ResultsManagement() {
             </div>
 
             <div className="flex items-center gap-2">
-              <label className="text-sm font-semibold">Term:</label>
+              <label className="text-sm font-semibold">{academicCalendar.labels.singular}:</label>
               <Select value={selectedTerm} onValueChange={setSelectedTerm}>
-                <SelectTrigger className="w-36">
-                  <SelectValue placeholder="Select Term" />
+                <SelectTrigger className="w-48">
+                  <SelectValue placeholder={`Select ${academicCalendar.labels.singular}`} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="First Term">First Term</SelectItem>
-                  <SelectItem value="Second Term">Second Term</SelectItem>
-                  <SelectItem value="Third Term">Third Term</SelectItem>
+                  {academicCalendar.periods.map((p) => (
+                    <SelectItem key={p.name} value={p.name}>
+                      {p.name} · {STATUS_LABEL[p.status]}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </div>

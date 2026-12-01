@@ -339,6 +339,7 @@ export const submitAssignment = createServerFn({ method: "POST" })
       .single();
 
     if (aErr || !assignment) throw new Error("Assignment not found.");
+    if (assignment.term) await assertPeriodOpen(context.supabase, { period: assignment.term });
 
     const submittedAt = new Date().toISOString();
     const penaltyCalc = calculateLatePenalty({

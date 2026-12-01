@@ -3,6 +3,9 @@ import { useSession } from "@/hooks/useSession";
 import { useSchoolClasses } from "@/hooks/useSchoolClasses";
 import { useSubjectOptions } from "@/hooks/useSubjectOptions";
 import { useAcademicCalendar } from "@/hooks/useAcademicCalendar";
+import { useAcademicRules } from "@/hooks/useAcademicRules";
+import { defaultOutOf, defaultPassMark } from "@/lib/academic-rules";
+import { subjectsForClass } from "@/lib/education-levels";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -349,9 +352,12 @@ export function ExamsQuizzes() {
 
 // Sub-component: Exam Builder Form with Centralized Catalog Selectors
 function ExamBuilderForm({ initialData, onSaved }: { initialData?: any; onSaved: () => void }) {
-  const { names: configuredClasses } = useSchoolClasses();
-  const { subjects: configuredSubjects } = useSubjectOptions();
-  const { periods } = useAcademicCalendar();
+  const { names: configuredClasses, classes: classCatalog } = useSchoolClasses();
+  const { subjects: allSubjects, catalog: subjectCatalog } = useSubjectOptions();
+  const { periods, current } = useAcademicCalendar();
+  const academicRules = useAcademicRules();
+  const outOfDefault = defaultOutOf(academicRules);
+  const passMarkDefault = defaultPassMark(academicRules, outOfDefault);
 
   const [title, setTitle] = useState(initialData?.title || "");
   const [description, setDescription] = useState(initialData?.description || "");
@@ -360,8 +366,8 @@ function ExamBuilderForm({ initialData, onSaved }: { initialData?: any; onSaved:
   const [subject, setSubject] = useState(initialData?.subject || "");
   const [term, setTerm] = useState(initialData?.term || "");
   const [durationMinutes, setDurationMinutes] = useState(initialData?.duration_minutes || 60);
-  const [totalMarks, setTotalMarks] = useState(initialData?.total_marks || 100);
-  const [passMark, setPassMark] = useState(initialData?.pass_mark || 50);
+  const [totalMarks, setTotalMarks] = useState(initialData?.total_marks || outOfDefault);
+  const [passMark, setPassMark] = useState(initialData?.pass_mark ?? passMarkDefault);
   const [status, setStatus] = useState<"draft" | "published" | "closed" | "archived">(
     initialData?.status || "draft"
   );
@@ -384,8 +390,8 @@ function ExamBuilderForm({ initialData, onSaved }: { initialData?: any; onSaved:
       setSubject(initialData.subject || "");
       setTerm(initialData.term || "");
       setDurationMinutes(initialData.duration_minutes || 60);
-      setTotalMarks(initialData.total_marks || 100);
-      setPassMark(initialData.pass_mark || 50);
+      setTotalMarks(initialData.total_marks || outOfDefault);
+      setPassMark(initialData.pass_mark ?? passMarkDefault);
       setStatus(initialData.status || "draft");
       setShuffleQuestions(initialData.shuffle_questions || false);
       setStartTime(
@@ -396,10 +402,7 @@ function ExamBuilderForm({ initialData, onSaved }: { initialData?: any; onSaved:
       );
       setQuestions(initialData.questions || []);
     } else {
-      if (periods.length > 0 && !term) {
-        const activePeriod = periods.find((p) => p.status === "active") || periods[0];
-        if (activePeriod) setTerm(activePeriod.name);
-      }
+      if (current && !term) setTerm(current.name);
     }
   }, [initialData, periods]);
 
@@ -521,7 +524,9 @@ function ExamBuilderForm({ initialData, onSaved }: { initialData?: any; onSaved:
                   </SelectItem>
                 ))
               ) : (
-                <SelectItem value={className || "Primary 1"}>{className || "Primary 1"}</SelectItem>
+                <SelectItem value={className || "__none"} disabled={!className}>
+                  {className || "No classes configured"}
+                </SelectItem>
               )}
             </SelectContent>
           </Select>
@@ -542,7 +547,9 @@ function ExamBuilderForm({ initialData, onSaved }: { initialData?: any; onSaved:
                   </SelectItem>
                 ))
               ) : (
-                <SelectItem value={subject || "Mathematics"}>{subject || "Mathematics"}</SelectItem>
+                <SelectItem value={subject || "__none"} disabled={!subject}>
+                  {subject || "No subjects configured for this class"}
+                </SelectItem>
               )}
             </SelectContent>
           </Select>

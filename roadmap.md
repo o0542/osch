@@ -44,3 +44,12 @@
 - [x] Test protected roles, permission changes, assignment and deletion safeguards; verify signed-out protection and mobile entry page.
 - [x] Preserve .env and use the existing versioned people-settings save; no schema migration or connection replacement.
 - [ ] Verify create/edit/assign/revoke/delete against the existing hosted database while signed in as Super Admin — blocked: no managed session or approved sign-in is available for this externally configured project. Public branding has a pre-existing hydration mismatch; its visible desktop/mobile rendering was checked.
+
+# Roadmap — Module configuration audit (14 modules)
+
+- [ ] Periods/years/classes/levels: replace fixed lists in Lessons, Results, Performance Tracker, Exams, Timetable with the academic calendar and class registry.
+- [ ] Finance: currency labels, payment methods, shared payment rules, coverage check, calendar guards in Fees & Invoicing and Invoices.
+- [ ] Operations/People: Students (genders, classes, relationships), Library fallbacks, Messaging audience/channel validation, Staff schedule types.
+- [ ] Academic rules: pass mark / default score / weighted totals shared across Results, Performance Tracker, Exams, Lessons, Assignments.
+- [ ] Calendar guards on remaining dated writes; roles read via getRoles instead of profiles.role.
+- [ ] Parent Communication: build the Parent hub (guardian contacts from Students, parent announcements from Messaging, circulars from Publicity) — chosen by the user.
