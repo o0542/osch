@@ -7,7 +7,7 @@
 import type { Json } from "@/integrations/supabase/types";
 
 export type PaymentStatus = "paid" | "partially_paid" | "overdue" | "pending";
-import { PeopleRules, peopleNum } from "@/lib/people-rules";
+import { PeopleRules, peopleFlag, peopleNum } from "@/lib/people-rules";
 import { OpsRules, opsValue } from "@/lib/operations-rules";
 
 export interface StudentLifecycleEvaluation {
@@ -30,9 +30,10 @@ export function evaluateStudentLifecycle(
   hasTransferLetter: boolean = false,
   rules: PeopleRules,
 ): StudentLifecycleEvaluation {
-  const promotionMinAverage = peopleNum(rules, "studentLifecycle", "promotion-average") ?? 50;
-  const requireTransferLetter = rules.studentLifecycle.find((r) => r.key === "transfer-letter")?.value !== false;
-  const requireFeeClearance = rules.studentLifecycle.find((r) => r.key === "withdrawal-clearance")?.value !== false;
+  // Deleted rules are not applied: no minimum average, no letter, no clearance.
+  const promotionMinAverage = peopleNum(rules, "studentLifecycle", "promotion-average") ?? 0;
+  const requireTransferLetter = peopleFlag(rules, "studentLifecycle", "transfer-letter");
+  const requireFeeClearance = peopleFlag(rules, "studentLifecycle", "withdrawal-clearance");
 
   const warnings: string[] = [];
 

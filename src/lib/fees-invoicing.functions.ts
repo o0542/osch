@@ -13,6 +13,7 @@ import {
   recordPaymentSchema,
 } from "@/lib/fees-invoicing.schemas";
 import { getActiveFinanceConfig } from "@/lib/finance-config.functions";
+import { assertFeePeriodOpen, recordStudentFeePayment } from "@/lib/fee-payments.server";
 
 /** Returns all data needed by the Fees & Invoicing portal module. */
 export const getFeesInvoicingOverview = createServerFn({ method: "GET" })
@@ -235,61 +236,15 @@ export const recordFeePayment = createServerFn({ method: "POST" })
     await assertAdmin(context.supabase, context.userId);
     const { supabase } = context;
 
-    // Fetch existing fee record
-    const { data: fee, error: fetchErr } = await supabase
-      .from("student_fees")
-      .select("*, admissions(student_name, admission_number)")
-      .eq("id", data.feeId)
-      .single();
-
-    if (fetchErr || !fee) throw new Error("Student fee record not found.");
-
-    const existingPaid = Number(fee.amount_paid ?? 0);
-    const newTotalPaid = existingPaid + data.amountPaid;
-    const amountDue = Number(fee.amount_due ?? 0);
-    const nextStatus = calculatePaymentStatus(newTotalPaid, amountDue, fee.due_date, data.entryDate);
-
-    // Update fee record
-    const { error: updateErr } = await supabase
-      .from("student_fees")
-      .update({
-        amount_paid: newTotalPaid,
-        status: nextStatus === "partially_paid" ? "pending" : nextStatus,
-      })
-      .eq("id", data.feeId);
-
-    if (updateErr) throw new Error(updateErr.message);
-
-    // Post to finance_income if requested
-    if (data.postToIncome) {
-      const studentInfo = fee.admissions
-        ? `${fee.admissions.student_name} (${fee.admissions.admission_number})`
-        : "Student";
-      const paymentDesc = `Fee payment [${data.paymentMethod.toUpperCase()}] for ${studentInfo} — ${fee.term}`;
-
-      await supabase.from("finance_income").insert({
-        entry_date: data.entryDate,
-        description: paymentDesc,
-        category: "tuition",
-        amount: data.amountPaid,
-        status: "received",
-        created_by: context.userId,
-      });
-    }
-
-    await logAudit(supabase, context.userId, {
-      action: "fee_payment_recorded",
-      description: `Recorded fee payment of ${data.amountPaid} for fee record ${data.feeId}`,
-      details: {
-        fee_id: data.feeId,
-        amount_paid: data.amountPaid,
-        method: data.paymentMethod,
-        reference: data.reference,
-        new_total_paid: newTotalPaid,
-      },
+    return recordStudentFeePayment(supabase, context.userId, {
+      feeId: data.feeId,
+      amountPaid: data.amountPaid,
+      paymentMethod: data.paymentMethod,
+      reference: data.reference,
+      entryDate: data.entryDate,
+      postToIncome: data.postToIncome,
+      source: "fee",
     });
-
-    return { ok: true, newTotalPaid, nextStatus };
   });
 
 /** Applies a fee discount, waiver, penalty, or amount override to a student fee record. */
@@ -307,6 +262,8 @@ export const applyFeeAdjustment = createServerFn({ method: "POST" })
       .single();
 
     if (fetchErr || !fee) throw new Error("Student fee record not found.");
+    if (fee.status === "void") throw new Error("Cannot adjust a voided invoice.");
+    await assertFeePeriodOpen(supabase, fee.term);
 
     let currentDue = Number(fee.amount_due ?? 0);
     let nextDue = currentDue;

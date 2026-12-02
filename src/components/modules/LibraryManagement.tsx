@@ -740,7 +740,7 @@ export function LibraryManagement() {
                           </p>
                         </div>
                         <div className="text-right text-xs">
-                          <p className="text-muted-foreground">Active Loans: {s.activeLoanCount}/{stats?.policies?.maxLoans || 3}</p>
+                          <p className="text-muted-foreground">Active Loans: {s.activeLoanCount}/{stats?.policies?.maxLoans ?? 0}</p>
                           <Badge variant={s.paymentStatus === "overdue" ? "destructive" : "secondary"}>
                             Fee: {s.paymentStatus}
                           </Badge>
@@ -760,7 +760,7 @@ export function LibraryManagement() {
                           </p>
                         </div>
                         <div className="text-right text-xs">
-                          <p className="text-muted-foreground">Active Loans: {s.activeLoanCount}/{stats?.policies?.maxLoans || 3}</p>
+                          <p className="text-muted-foreground">Active Loans: {s.activeLoanCount}/{stats?.policies?.maxLoans ?? 0}</p>
                         </div>
                       </div>
                     ))}
@@ -792,7 +792,7 @@ export function LibraryManagement() {
                     <div className="grid gap-2 sm:grid-cols-2 pt-2 border-t border-border/50 text-xs">
                       <div>
                         <span className="text-muted-foreground">Active Loans: </span>
-                        <span className="font-semibold">{selectedBorrower.activeLoanCount} of {stats?.policies?.maxLoans || 3} allowed</span>
+                        <span className="font-semibold">{selectedBorrower.activeLoanCount} of {stats?.policies?.maxLoans ?? 0} allowed</span>
                       </div>
                       {selectedBorrower.borrowerType === "student" && (
                         <div>
@@ -849,7 +849,7 @@ export function LibraryManagement() {
                     </div>
 
                     <div className="space-y-2">
-                      <Label>Due Date (Auto-calculated: {stats?.policies?.loanDays || 14} days)</Label>
+                      <Label>Due Date (Auto-calculated: {stats?.policies?.loanDays ?? 0} days)</Label>
                       <Input
                         type="date"
                         value={checkoutDueDate}
@@ -1155,26 +1155,26 @@ export function LibraryManagement() {
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <div className="rounded-lg border border-border bg-card p-4">
                   <p className="text-xs text-muted-foreground uppercase tracking-wide font-medium">Standard Loan Period</p>
-                  <p className="text-2xl font-bold mt-1">{stats?.policies?.loanDays || 14} days</p>
+                  <p className="text-2xl font-bold mt-1">{stats?.policies?.loanDays ?? 0} days</p>
                   <p className="text-xs text-muted-foreground mt-1">Default borrowing window per checkout</p>
                 </div>
 
                 <div className="rounded-lg border border-border bg-card p-4">
                   <p className="text-xs text-muted-foreground uppercase tracking-wide font-medium">Max Books Per Borrower</p>
-                  <p className="text-2xl font-bold mt-1">{stats?.policies?.maxLoans || 3} books</p>
+                  <p className="text-2xl font-bold mt-1">{stats?.policies?.maxLoans ?? 0} books</p>
                   <p className="text-xs text-muted-foreground mt-1">Maximum active loans enforced at checkout</p>
                 </div>
 
                 <div className="rounded-lg border border-border bg-card p-4">
                   <p className="text-xs text-muted-foreground uppercase tracking-wide font-medium">Renewals Allowed</p>
-                  <p className="text-2xl font-bold mt-1">{stats?.policies?.renewals || 1} renewal</p>
+                  <p className="text-2xl font-bold mt-1">{stats?.policies?.renewals ?? 0} renewal</p>
                   <p className="text-xs text-muted-foreground mt-1">Max times a borrower can extend a loan</p>
                 </div>
 
                 <div className="rounded-lg border border-border bg-card p-4">
                   <p className="text-xs text-muted-foreground uppercase tracking-wide font-medium">Daily Late Fine</p>
                   <p className="text-2xl font-bold mt-1 text-destructive">
-                    {financeConfig.money(stats?.policies?.finePerDay || 1)} / day
+                    {financeConfig.money(stats?.policies?.finePerDay ?? 0)} / day
                   </p>
                   <p className="text-xs text-muted-foreground mt-1">Automatic overdue penalty per calendar day</p>
                 </div>

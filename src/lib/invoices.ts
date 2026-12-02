@@ -6,6 +6,7 @@
  * Aligned with Financial Configuration (Area 03 & Area 11).
  * ------------------------------------------------------------------ */
 
+import { PERIOD_SEP } from "@/lib/academic-calendar";
 import { calculatePaymentStatus, type PaymentStatus } from "./fees-invoicing";
 import { formatNumber, previewNumber } from "./numbering";
 import { inferEducationLevel } from "./education-levels";
@@ -144,8 +145,9 @@ export function mapFeesToInvoices(
     const lineItems: InvoiceLineItem[] = [
       {
         id: `item-${r.id}-1`,
-        description: `Tuition & Termly Fees (${r.term})`,
-        feeCategory: "tuition",
+        // Fee records store "<period> · <fee type>"; the fee type is the line's category.
+        description: `Fees (${r.term})`,
+        feeCategory: String(r.term ?? "").split(PERIOD_SEP)[1]?.trim() || "fees",
         amount: due,
       },
     ];

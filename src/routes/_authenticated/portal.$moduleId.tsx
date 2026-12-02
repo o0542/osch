@@ -35,6 +35,7 @@ import { LibraryManagement } from "@/components/modules/LibraryManagement";
 import { MessagingManagement } from "@/components/modules/MessagingManagement";
 import { TimetableManagement } from "@/components/modules/TimetableManagement";
 import { PerformanceTrackerManagement } from "@/components/modules/PerformanceTrackerManagement";
+import { ParentCommunication } from "@/components/modules/ParentCommunication";
 import { useRoleAccess } from "@/hooks/useRoleAccess";
 import { ModulePermissions } from "@/components/portal/ModulePermissions";
 
@@ -141,6 +142,8 @@ function ModulePage() {
         <StaffManagement />
       ) : mod.id === "admissions" ? (
         <AdmissionsManagement />
+      ) : mod.id === "parent-communication" ? (
+        <ParentCommunication />
       ) : mod.id === "my-children" ? (
         <ParentChildren />
       ) : mod.id === "system-configuration" ? (

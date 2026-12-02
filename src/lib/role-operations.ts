@@ -76,6 +76,7 @@ export const SERVER_OPERATIONS: Record<string, { resource: string; actions: Acce
   "invoices:recordInvoicePayment": { resource: "invoices", actions: ["create"] },
   "invoices:issueInvoice": { resource: "invoices", actions: ["create"] },
   "invoices:voidInvoice": { resource: "invoices", actions: ["update"] },
+  "parent-communication:getParentCommunicationHub": { resource: "parent-communication", actions: ["read"] },
   "lessons:listLessons": { resource: "lessons", actions: ["read"] },
   "lessons:getMyTeachingScope": { resource: "lessons", actions: ["read"] },
   "lessons:listAvailableQuizzes": { resource: "lessons", actions: ["read"] },

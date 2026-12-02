@@ -1,3 +1,5 @@
+import { readSchoolSettings } from "@/lib/school.server";
+import { DEFAULT_SCHEDULE_TYPES } from "@/lib/config";
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { assertAdmin, logAudit } from "@/lib/admin.server";
@@ -87,6 +89,12 @@ export const createSchedule = createServerFn({ method: "POST" })
       throw new Error("End time must be after the start time.");
     }
     await assertPeriodOpen(context.supabase, { date: data.scheduleDate });
+    // Schedule types are owned by People Configuration.
+    const settings = await readSchoolSettings(context.supabase);
+    const scheduleTypes: string[] = settings?.schedule_types?.length ? settings.schedule_types : DEFAULT_SCHEDULE_TYPES;
+    if (!scheduleTypes.some((t) => t.toLowerCase() === data.scheduleType.toLowerCase())) {
+      throw new Error(`"${data.scheduleType}" is not a configured schedule type.`);
+    }
     const { error } = await context.supabase.from("staff_schedules").insert({
       staff_id: data.staffId,
       schedule_date: data.scheduleDate,

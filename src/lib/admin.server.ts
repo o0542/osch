@@ -20,6 +20,12 @@ export async function getRoles(supabase: SupabaseClient, userId: string): Promis
   return [...roles];
 }
 
+/** Staff-level access (staff, school manager or Super Admin), read from protected roles only. */
+export async function hasStaffRole(supabase: SupabaseClient, userId: string) {
+  const roles = await getRoles(supabase, userId);
+  return roles.some((r) => r === "super_admin" || r === "school_manager" || r === "staff");
+}
+
 export async function isSuperAdmin(supabase: SupabaseClient, userId: string) {
   return (await getRoles(supabase, userId)).includes("super_admin");
 }

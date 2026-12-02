@@ -77,13 +77,8 @@ export function MessagingManagement() {
   const [activeTab, setActiveTab] = useState("overview");
 
   // Config & Policies
-  const [policies, setPolicies] = useState<MessagingPolicies>({
-    directMessagesEnabled: true,
-    maxMessageLength: 2000,
-    announcementVisibilityDays: 30,
-    configuredChannels: ["In-app", "Email", "SMS"],
-    configuredAudiences: ["Everyone", "Staff", "Parents", "Students"],
-  });
+  // Starts from the shipped Operations defaults until the school's rules load.
+  const [policies, setPolicies] = useState<MessagingPolicies>(() => extractMessagingPolicies(null));
   const [userProfile, setUserProfile] = useState<any>(null);
 
   // Data states
@@ -111,10 +106,10 @@ export function MessagingManagement() {
     title: "",
     summary: "",
     content: "",
-    audience: "Everyone",
+    audience: "",
     targetRole: "",
     priority: "normal",
-    channels: ["In-app"],
+    channels: [],
     attachmentUrl: "",
     attachmentName: "",
     isPinned: false,
@@ -227,11 +222,12 @@ export function MessagingManagement() {
         title: "",
         summary: "",
         content: "",
-        audience: "Everyone",
+        // Start from the first audience and channel Operations Configuration offers.
+        audience: policies.configuredAudiences[0] ?? "",
         targetRole: "",
         targetClassId: null,
         priority: "normal",
-        channels: ["In-app"],
+        channels: policies.configuredChannels.slice(0, 1),
         attachmentUrl: "",
         attachmentName: "",
         isPinned: false,

@@ -1,5 +1,5 @@
 import { addDays, differenceInCalendarDays, parseISO, format } from "date-fns";
-import { opsValue, type OpsRules } from "@/lib/operations-rules";
+import { opsNumber, type OpsRules } from "@/lib/operations-rules";
 
 export interface LibraryPolicies {
   loanDays: number;
@@ -13,16 +13,11 @@ export interface LibraryPolicies {
  * Defaults match DEFAULT_OPS_RULES.library.
  */
 export function getLibraryPolicies(opsRules: OpsRules): LibraryPolicies {
-  const loanDaysVal = opsValue(opsRules, "library", "loan-days");
-  const maxLoansVal = opsValue(opsRules, "library", "max-loans");
-  const renewalsVal = opsValue(opsRules, "library", "renewals");
-  const finePerDayVal = opsValue(opsRules, "library", "fine-per-day");
-
   return {
-    loanDays: typeof loanDaysVal === "number" ? loanDaysVal : 14,
-    maxLoans: typeof maxLoansVal === "number" ? maxLoansVal : 3,
-    renewals: typeof renewalsVal === "number" ? renewalsVal : 1,
-    finePerDay: typeof finePerDayVal === "number" ? finePerDayVal : 1,
+    loanDays: opsNumber(opsRules, "library", "loan-days"),
+    maxLoans: opsNumber(opsRules, "library", "max-loans"),
+    renewals: opsNumber(opsRules, "library", "renewals"),
+    finePerDay: opsNumber(opsRules, "library", "fine-per-day"),
   };
 }
 

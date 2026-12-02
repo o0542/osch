@@ -1,7 +1,9 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { hasStaffRole } from "@/lib/admin.server";
 import { resolveProvisionedSchool } from "@/lib/school.server";
-import { OPS_FEATURE_KEY } from "@/lib/operations-rules";
+import { OPS_FEATURE_KEY, assertInOpsList } from "@/lib/operations-rules";
+import { expiryFromRule, loadOpsRules } from "@/lib/operations-rules.server";
 import { extractMessagingPolicies, validateMessageLength } from "./messaging";
 import {
   announcementSchema,
@@ -97,13 +99,14 @@ export const upsertAnnouncement = createServerFn({ method: "POST" })
       .eq("id", userId)
       .single();
     if (profileError || !profile) throw new Error("Unable to load caller profile.");
-    if (
-      profile.role !== "super_admin" &&
-      profile.role !== "school_manager" &&
-      profile.role !== "staff"
-    ) {
+    if (!(await hasStaffRole(supabase, userId))) {
       throw new Error("Unauthorized to create or edit announcements.");
     }
+
+    // Audience and channels must be ones Operations Configuration offers.
+    const opsRules = await loadOpsRules(supabase);
+    assertInOpsList(opsRules, "audiences", [data.audience], "audience");
+    assertInOpsList(opsRules, "messagingChannels", data.channels, "channel");
 
     const school = await resolveProvisionedSchool(supabase);
 
@@ -120,7 +123,8 @@ export const upsertAnnouncement = createServerFn({ method: "POST" })
       attachment_name: data.attachmentName || "",
       is_pinned: data.isPinned,
       publish_at: data.publishAt,
-      expire_at: data.expireAt || null,
+      // No chosen expiry: visible for the configured number of days.
+      expire_at: expiryFromRule(opsRules, "messaging", "announcement-days", data.publishAt, data.expireAt),
       status: data.status,
       created_by: profile.id,
       school_id: school?.id || null,
@@ -157,11 +161,7 @@ export const deleteAnnouncement = createServerFn({ method: "POST" })
       .eq("id", userId)
       .single();
     if (profileError || !profile) throw new Error("Unable to load caller profile.");
-    if (
-      profile.role !== "super_admin" &&
-      profile.role !== "school_manager" &&
-      profile.role !== "staff"
-    ) {
+    if (!(await hasStaffRole(supabase, userId))) {
       throw new Error("Unauthorized to delete announcements.");
     }
 

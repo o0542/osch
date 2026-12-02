@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { gradeFromBands, num, parseRules, RULES_FEATURE_KEY, type GradeBand } from "@/lib/academic-rules";
 import { withStatus } from "@/lib/academic-calendar";
-import { loadCalendar } from "@/lib/academic-calendar.server";
+import { assertPeriodOpen, loadCalendar } from "@/lib/academic-calendar.server";
 import { loadTeachingScope } from "@/lib/teaching.server";
 import {
   addInterventionNoteSchema,
@@ -41,6 +41,14 @@ export function parsePerformanceRiskRules(raw: unknown) {
         smallGroupDisclosureLimit: 3,
         version: 1,
       };
+}
+
+/** Interventions follow the academic calendar: plans in a locked period cannot change. */
+async function assertInterventionPeriodOpen(supabase: any, id: string) {
+  const { data, error } = await supabase.from("interventions").select("term").eq("id", id).maybeSingle();
+  if (error) throw new Error(error.message);
+  if (!data) throw new Error("Intervention not found.");
+  if (data.term) await assertPeriodOpen(supabase, { period: data.term });
 }
 
 const UNASSIGNED_LEVEL = "Unassigned";
@@ -731,6 +739,7 @@ export const createInterventionPlan = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => createInterventionSchema.parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
+    await assertPeriodOpen(supabase, { period: data.term });
 
     const payload = {
       admission_id: data.admissionId,
@@ -770,6 +779,7 @@ export const updateInterventionPlan = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => updateInterventionSchema.parse(d))
   .handler(async ({ data, context }) => {
     const { supabase } = context;
+    await assertInterventionPeriodOpen(supabase, data.id);
 
     const { error } = await supabase
       .from("interventions")
@@ -797,11 +807,12 @@ export const addInterventionNote = createServerFn({ method: "POST" })
 
     const { data: existing, error: fetchErr } = await supabase
       .from("interventions")
-      .select("progress_notes")
+      .select("progress_notes, term")
       .eq("id", data.id)
       .single();
 
     if (fetchErr) throw new Error(fetchErr.message);
+    if (existing.term) await assertPeriodOpen(supabase, { period: existing.term });
 
     const notes = Array.isArray(existing.progress_notes) ? existing.progress_notes : [];
     const newNote = {

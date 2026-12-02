@@ -380,6 +380,9 @@ function ExamBuilderForm({ initialData, onSaved }: { initialData?: any; onSaved:
   );
   const [questions, setQuestions] = useState<QuestionInput[]>(initialData?.questions || []);
   const [saving, setSaving] = useState(false);
+  // Only subjects of the chosen class's education level (all until a class is picked).
+  const levelSubjects = className ? subjectsForClass(subjectCatalog, classCatalog, className) : [];
+  const configuredSubjects = levelSubjects.length > 0 ? levelSubjects : className ? [] : allSubjects;
 
   useEffect(() => {
     if (initialData) {

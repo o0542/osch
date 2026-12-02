@@ -209,10 +209,8 @@ export function resolveApplicableFees(
     }
 
     // Check coverage filter against period if provided
-    if (periodName && st.scope === "period" && st.period) {
-      if (!coverageApplies(st.scope, st.period, periodName)) {
-        continue;
-      }
+    if (periodName && !coverageApplies(st.scope, st.period, periodName)) {
+      continue;
     }
 
     const levelScopeStr = normalizeLevelScope(st.levels);

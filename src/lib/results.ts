@@ -1,4 +1,4 @@
-import { AcademicRules, assessmentWeights, categoryOf, gradeFromBands, GradeBand, percentOf } from "@/lib/academic-rules";
+import { AcademicRules, assessmentWeights, categoryOf, defaultRules, gradeFromBands, GradeBand, num, percentOf } from "@/lib/academic-rules";
 import { rankOf } from "@/lib/reports";
 import { PublicationStatus } from "./results.schemas";
 
@@ -59,23 +59,26 @@ export interface BroadsheetResult {
 /**
  * Generates an automated principal / administrative remark based on overall academic average.
  */
-export function generatePrincipalRemark(overallAverage: number, passMark: number = 50): string {
-  if (overallAverage >= 90) {
-    return "An outstanding academic performance! Demonstrates exceptional diligence and intellectual mastery.";
-  }
-  if (overallAverage >= 80) {
-    return "An excellent result. Consistently high standard of academic effort and understanding.";
-  }
-  if (overallAverage >= 70) {
-    return "A very good performance. Shows strong potential and consistent commitment.";
-  }
-  if (overallAverage >= 60) {
-    return "Good effort. Capable of achieving even higher results with continued dedication.";
-  }
-  if (overallAverage >= passMark) {
-    return "Satisfactory progress. Encouraged to focus more attention on areas needing improvement.";
-  }
-  return "Below expectations this term. Close monitoring, guidance, and dedicated study are required.";
+const REMARKS = [
+  "An outstanding academic performance! Demonstrates exceptional diligence and intellectual mastery.",
+  "An excellent result. Consistently high standard of academic effort and understanding.",
+  "A very good performance. Shows strong potential and consistent commitment.",
+  "Good effort. Capable of achieving even higher results with continued dedication.",
+  "Satisfactory progress. Encouraged to focus more attention on areas needing improvement.",
+];
+const REMARK_BELOW = "Below expectations this term. Close monitoring, guidance, and dedicated study are required.";
+
+/** Remark tier follows the configured grade bands (highest band first) and pass mark. */
+export function generatePrincipalRemark(
+  overallAverage: number,
+  rules: Pick<AcademicRules, "gradeBands" | "assessment" | "attendance" | "timetable" | "reportCard"> = defaultRules(),
+): string {
+  const passMark = num(rules, "assessment", "pass-mark");
+  if (passMark !== null && overallAverage < passMark) return REMARK_BELOW;
+  const sorted = [...rules.gradeBands].sort((x, y) => y.min - x.min);
+  const rank = sorted.findIndex((band) => overallAverage >= band.min);
+  if (rank < 0) return passMark === null ? "" : (REMARKS[REMARKS.length - 1] ?? "");
+  return REMARKS[Math.min(rank, REMARKS.length - 1)] ?? "";
 }
 
 /**
@@ -92,8 +95,8 @@ export function calculateBroadsheetMatrix(
   publication: { status: PublicationStatus; withheldStudentIds: string[] } | null,
 ): BroadsheetResult {
   const { classWeight, examWeight } = assessmentWeights(rules);
-  const passMark = rules.assessment.find((r) => r.key === "pass-mark")?.value;
-  const numericPassMark = typeof passMark === "number" ? passMark : 50;
+  // Configured pass mark; when the rule is deleted nobody is failed on it.
+  const numericPassMark = num(rules, "assessment", "pass-mark") ?? 0;
 
   // Group scores by student -> subject -> { classScores: [], examScores: [] }
   const studentSubjectMap = new Map<

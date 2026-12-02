@@ -103,6 +103,16 @@ export function peopleNum(r: PeopleRules, section: PeopleSection, key: string): 
   return typeof v === "number" ? v : null;
 }
 
+/** Boolean rule value; a deleted rule counts as off (deleted = not applied). */
+export function peopleFlag(r: PeopleRules, section: PeopleSection, key: string) {
+  return r[section].find((x) => x.key === key)?.value === true;
+}
+
+/** Guardian relationships offered across Students, Admissions and Parent Communication. */
+export function guardianRelationships(r: PeopleRules) {
+  return r.guardianRelationships.length ? r.guardianRelationships : DEFAULT_GUARDIAN_RELATIONSHIPS;
+}
+
 /** Appointment-letter terms; a deleted rule falls back to the default term. */
 export function letterTerms(r: PeopleRules) {
   return {

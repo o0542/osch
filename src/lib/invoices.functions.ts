@@ -6,6 +6,7 @@ import { assertPeriodOpen, calendarPeriodEnd, loadCalendar } from "@/lib/academi
 import { parseCalendar, currentPeriod, writeBlockReason } from "@/lib/academic-calendar";
 import { calculatePaymentStatus } from "@/lib/fees-invoicing";
 import { getActiveFinanceConfig } from "@/lib/finance-config.functions";
+import { assertFeePeriodOpen, recordStudentFeePayment } from "@/lib/fee-payments.server";
 import {
   DEFAULT_INVOICE_NUMBERING,
   DEFAULT_RECEIPT_NUMBERING,
@@ -111,76 +112,15 @@ export const recordInvoicePayment = createServerFn({ method: "POST" })
     await assertAdmin(context.supabase, context.userId);
     const { supabase } = context;
 
-    // Fetch student fee row tied to invoice
-    const { data: fee, error: fetchErr } = await supabase
-      .from("student_fees")
-      .select("*, admissions(student_name, admission_number)")
-      .eq("id", data.invoiceId)
-      .single();
-
-    if (fetchErr || !fee) throw new Error("Invoice record not found.");
-
-    if (fee.status === "void") {
-      throw new Error("Cannot record payment against a voided invoice.");
-    }
-
-    // Check academic calendar lock
-    const calendar = (await loadCalendar(supabase)) ?? parseCalendar(null);
-    const blockReason = writeBlockReason(calendar, { period: fee.term });
-    if (blockReason) throw new Error(blockReason);
-
-    const existingPaid = Number(fee.amount_paid ?? 0);
-    const amountDue = Number(fee.amount_due ?? 0);
-    const balance = Math.max(0, amountDue - existingPaid);
-
-    if (data.amountPaid > balance + 0.0001) {
-      throw new Error(`Payment amount exceeds remaining balance of ${balance}.`);
-    }
-
-    const newTotalPaid = existingPaid + data.amountPaid;
-    const nextStatus = calculatePaymentStatus(newTotalPaid, amountDue, fee.due_date, data.entryDate);
-
-    const { error: updateErr } = await supabase
-      .from("student_fees")
-      .update({
-        amount_paid: newTotalPaid,
-        status: nextStatus === "partially_paid" ? "pending" : nextStatus,
-      })
-      .eq("id", data.invoiceId);
-
-    if (updateErr) throw new Error(updateErr.message);
-
-    // Optionally post entry to finance_income
-    if (data.postToIncome) {
-      const studentInfo = fee.admissions
-        ? `${fee.admissions.student_name} (${fee.admissions.admission_number})`
-        : "Student";
-      const paymentDesc = `Invoice payment [${data.paymentMethod.toUpperCase()}] for ${studentInfo} — ${fee.term}`;
-
-      await supabase.from("finance_income").insert({
-        entry_date: data.entryDate,
-        description: paymentDesc,
-        category: "tuition",
-        amount: data.amountPaid,
-        status: "received",
-        created_by: context.userId,
-      });
-    }
-
-    await logAudit(supabase, context.userId, {
-      action: "invoice_payment_recorded",
-      description: `Recorded invoice payment of ${data.amountPaid} for invoice ${data.invoiceId}`,
-      details: {
-        invoice_id: data.invoiceId,
-        amount_paid: data.amountPaid,
-        method: data.paymentMethod,
-        reference: data.reference,
-        new_total_paid: newTotalPaid,
-        next_status: nextStatus,
-      },
+    return recordStudentFeePayment(supabase, context.userId, {
+      feeId: data.invoiceId,
+      amountPaid: data.amountPaid,
+      paymentMethod: data.paymentMethod,
+      reference: data.reference,
+      entryDate: data.entryDate,
+      postToIncome: data.postToIncome,
+      source: "invoice",
     });
-
-    return { ok: true, newTotalPaid, nextStatus };
   });
 
 /** Issues a new custom invoice for a student. */
@@ -258,6 +198,7 @@ export const voidInvoice = createServerFn({ method: "POST" })
       .single();
 
     if (fetchErr || !fee) throw new Error("Invoice record not found.");
+    await assertFeePeriodOpen(supabase, fee.term);
 
     if (Number(fee.amount_paid ?? 0) > 0) {
       throw new Error("Cannot void an invoice that already has recorded payments. Reverse or refund payments first.");

@@ -1,4 +1,4 @@
-import { OpsRules, opsValue, opsList, parseOpsRules } from "./operations-rules";
+import { OpsRules, opsFlag, opsNumber, opsList, parseOpsRules } from "./operations-rules";
 import {
   AnnouncementInput,
   AnnouncementPriority,
@@ -17,14 +17,10 @@ export interface MessagingPolicies {
 export function extractMessagingPolicies(opsRulesRaw: unknown): MessagingPolicies {
   const rules: OpsRules = parseOpsRules(opsRulesRaw);
 
-  const directMsgsVal = opsValue(rules, "messaging", "direct-messages");
-  const maxLenVal = opsValue(rules, "messaging", "max-length");
-  const visibilityVal = opsValue(rules, "messaging", "announcement-days");
-
   return {
-    directMessagesEnabled: typeof directMsgsVal === "boolean" ? directMsgsVal : true,
-    maxMessageLength: typeof maxLenVal === "number" ? Math.max(10, maxLenVal) : 2000,
-    announcementVisibilityDays: typeof visibilityVal === "number" ? Math.max(1, visibilityVal) : 30,
+    directMessagesEnabled: opsFlag(rules, "messaging", "direct-messages"),
+    maxMessageLength: opsNumber(rules, "messaging", "max-length"),
+    announcementVisibilityDays: opsNumber(rules, "messaging", "announcement-days"),
     configuredChannels: opsList(rules, "messagingChannels"),
     configuredAudiences: opsList(rules, "audiences"),
   };

@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { RULES_FEATURE_KEY, parseRules } from "@/lib/academic-rules";
 import { loadTeachingScope } from "@/lib/teaching.server";
+import { assertPeriodOpen } from "@/lib/academic-calendar.server";
 import {
   broadsheetQuerySchema,
   studentTranscriptQuerySchema,
@@ -59,6 +60,8 @@ export const updateResultPublication = createServerFn({ method: "POST" })
         throw new Error("You do not have permission to manage results publication for this class.");
       }
     }
+
+    await assertPeriodOpen(supabase, { period: data.term });
 
     const payload = {
       term: data.term,
@@ -282,7 +285,7 @@ export const getStudentTranscript = createServerFn({ method: "GET" })
     );
 
     const principalRemark = studentRow
-      ? generatePrincipalRemark(studentRow.overallAverage)
+      ? generatePrincipalRemark(studentRow.overallAverage, rules)
       : "";
 
     return {

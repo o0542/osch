@@ -47,7 +47,7 @@ import { useAcademicRules } from "@/hooks/useAcademicRules";
 import { useSchoolClasses } from "@/hooks/useSchoolClasses";
 import { useSubjectOptions } from "@/hooks/useSubjectOptions";
 import { levelOfClass, subjectsForClass } from "@/lib/education-levels";
-import { activeAssessmentTypes, gradeFromBands } from "@/lib/academic-rules";
+import { activeAssessmentTypes, defaultOutOf, gradeFromBands } from "@/lib/academic-rules";
 import { Pager, usePaged } from "@/components/portal/Paged";
 import {
   calculateLatePenalty,
@@ -113,7 +113,7 @@ const emptyAssignmentForm = {
   educationLevel: "",
   term: "",
   assessmentType: "",
-  maxScore: "100",
+  maxScore: "",
   dueDate: "",
   submissionMode: "individual",
   submissionType: "text",
@@ -261,7 +261,7 @@ export function AssignmentManagement() {
           educationLevel: form.educationLevel || levelOfClass(classCatalog, form.className) || "",
           term: form.term || cal.current?.name || "",
           assessmentType: form.assessmentType || assessmentTypes[0] || "Assignment",
-          maxScore: Number(form.maxScore),
+          maxScore: Number(form.maxScore || defaultOutOf(rules)),
           dueDate: form.dueDate,
           submissionMode: form.submissionMode as "individual" | "group",
           submissionType: form.submissionType as "text" | "file_link" | "offline",
@@ -758,7 +758,7 @@ export function AssignmentManagement() {
                   <Input
                     type="number"
                     min="1"
-                    value={form.maxScore}
+                    value={form.maxScore || String(defaultOutOf(rules))}
                     onChange={(e) => setForm({ ...form, maxScore: e.target.value })}
                   />
                 </div>

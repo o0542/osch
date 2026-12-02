@@ -116,3 +116,29 @@ export function opsList(r: OpsRules, key: OpsList) {
 export function missingOpsDefaults(r: OpsRules, section: OpsSection) {
   return DEFAULT_OPS_RULES[section].filter((d) => !r[section].some((x) => x.key === d.key));
 }
+
+/**
+ * Numeric rule a module cannot run without (loan period, message length…):
+ * the configured value, or the shipped default when the rule was deleted.
+ */
+export function opsNumber(r: OpsRules, section: OpsSection, key: string): number {
+  const v = opsValue(r, section, key);
+  if (typeof v === "number") return v;
+  const d = DEFAULT_OPS_RULES[section].find((x) => x.key === key)?.value;
+  return typeof d === "number" ? d : 0;
+}
+
+/** Boolean rule; a deleted rule counts as off (deleted = not applied). */
+export function opsFlag(r: OpsRules, section: OpsSection, key: string) {
+  return opsValue(r, section, key) === true;
+}
+
+/** Configured list values matching the submitted ones (case-insensitive); throws on anything not configured. */
+export function assertInOpsList(r: OpsRules, key: OpsList, submitted: string[], label: string) {
+  const allowed = opsList(r, key);
+  for (const value of submitted) {
+    if (!allowed.some((a) => a.toLowerCase() === value.trim().toLowerCase())) {
+      throw new Error(`"${value}" is not a configured ${label}. Choose one of: ${allowed.join(", ")}.`);
+    }
+  }
+}

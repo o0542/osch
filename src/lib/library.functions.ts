@@ -1,3 +1,4 @@
+import { loadOpsRules } from "@/lib/operations-rules.server";
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { getRoles, logAudit } from "@/lib/admin.server";
@@ -14,7 +15,6 @@ async function assertStaffOrAdmin(supabase: any, userId: string): Promise<void> 
   }
 }
 import { resolveProvisionedSchool } from "@/lib/school.server";
-import { OPS_FEATURE_KEY, parseOpsRules } from "@/lib/operations-rules";
 import {
   calculateDueDate,
   calculateLateFine,
@@ -38,15 +38,6 @@ import {
 } from "@/lib/library.schemas";
 import { calculatePaymentStatus } from "@/lib/fees-invoicing";
 
-export async function loadOpsRules(supabase: any) {
-  const { data } = await supabase
-    .from("tenant_settings")
-    .select("features")
-    .order("created_at", { ascending: true })
-    .limit(1)
-    .maybeSingle();
-  return parseOpsRules(data?.features?.[OPS_FEATURE_KEY]);
-}
 
 /** Get overall dashboard & library module metrics. */
 export const getLibraryOverviewStats = createServerFn({ method: "GET" })

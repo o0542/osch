@@ -61,6 +61,9 @@ import {
 } from "@/lib/students.functions";
 import { useFinanceConfig } from "@/hooks/useFinanceConfig";
 import { useAcademicCalendar } from "@/hooks/useAcademicCalendar";
+import { useOperationsRules } from "@/hooks/useOperationsRules";
+import { useSchoolClasses } from "@/hooks/useSchoolClasses";
+import { opsList } from "@/lib/operations-rules";
 import { Pager, usePaged } from "@/components/portal/Paged";
 import type { PaymentStatus } from "@/lib/students";
 
@@ -90,6 +93,9 @@ export function StudentsManagement() {
 
   // Selected Student for auto-populated detailed view
   const [selectedStudentId, setSelectedStudentId] = useState<string | null>(null);
+  // Genders come from Operations Configuration; classes from the class registry.
+  const genderOptions = opsList(useOperationsRules(), "genders");
+  const { names: classNames } = useSchoolClasses();
   const [detailLoading, setDetailLoading] = useState(false);
   const [studentDetail, setStudentDetail] = useState<StudentDetailData | null>(null);
 
@@ -177,7 +183,7 @@ export function StudentsManagement() {
         setEditForm({
           id: res.admission.id,
           studentName: res.admission.student_name,
-          gender: res.admission.gender || "Other",
+          gender: res.admission.gender || "",
           dob: res.admission.dob || "",
           placeOfBirth: res.admission.place_of_birth || "",
           classAdmitted: res.admission.class_admitted,
@@ -349,18 +355,27 @@ export function StudentsManagement() {
                     value={editForm.gender}
                     onChange={(e) => setEditForm({ ...editForm, gender: e.target.value })}
                   >
-                    <option value="Male">Male</option>
-                    <option value="Female">Female</option>
-                    <option value="Other">Other</option>
+                    {withCurrent(genderOptions, editForm.gender).map((g) => (
+                      <option key={g} value={g}>
+                        {g}
+                      </option>
+                    ))}
                   </select>
                 </div>
                 <div>
                   <label className="text-xs font-semibold">Class Admitted</label>
-                  <Input
+                  <select
                     required
+                    className="h-9 w-full rounded-md border bg-background px-3 text-sm"
                     value={editForm.classAdmitted}
                     onChange={(e) => setEditForm({ ...editForm, classAdmitted: e.target.value })}
-                  />
+                  >
+                    {withCurrent(classNames, editForm.classAdmitted).map((c) => (
+                      <option key={c} value={c}>
+                        {c}
+                      </option>
+                    ))}
+                  </select>
                 </div>
                 <div>
                   <label className="text-xs font-semibold">Date of Birth</label>
@@ -447,12 +462,18 @@ export function StudentsManagement() {
             <form onSubmit={handleUpdateClass} className="space-y-4">
               <div>
                 <label className="text-xs font-semibold">Select New Class</label>
-                <Input
+                <select
                   required
+                  className="h-9 w-full rounded-md border bg-background px-3 text-sm"
                   value={newClassName}
                   onChange={(e) => setNewClassName(e.target.value)}
-                  placeholder="e.g. Basic 5, JHS 1"
-                />
+                >
+                  {withCurrent(classNames, newClassName).map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                </select>
               </div>
               <DialogFooter>
                 <Button variant="outline" type="button" onClick={() => setClassDialogOpen(false)}>
@@ -1129,4 +1150,9 @@ function Table({
       </table>
     </div>
   );
+}
+
+/** Configured options, keeping a saved value that is no longer configured selectable. */
+function withCurrent(options: string[], current: string) {
+  return current && !options.includes(current) ? [current, ...options] : options;
 }

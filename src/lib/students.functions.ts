@@ -3,7 +3,9 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { assertAdmin, logAudit } from "@/lib/admin.server";
 import { assertPeriodOpen, loadCalendar, loadRules } from "@/lib/academic-calendar.server";
 import { loadTeachingScope } from "@/lib/teaching.server";
-import { parsePeopleRules, PEOPLE_FEATURE_KEY } from "@/lib/people-rules";
+import { guardianRelationships, parsePeopleRules, PEOPLE_FEATURE_KEY } from "@/lib/people-rules";
+import { readSchoolSettings } from "@/lib/school.server";
+import { opsList } from "@/lib/operations-rules";
 import { parseOpsRules, OPS_FEATURE_KEY } from "@/lib/operations-rules";
 import { summariseAttendance } from "@/lib/student-summary";
 import {
@@ -20,6 +22,28 @@ import {
   summariseStudentFinance,
   summariseStudentOperations,
 } from "@/lib/students";
+
+/** Class names from the class registry (System Configuration). */
+async function registeredClassNames(supabase: any): Promise<string[]> {
+  const { data, error } = await supabase.from("school_classes").select("name");
+  if (error) throw new Error("Could not read the class registry.");
+  return (data ?? []).map((c: { name: string }) => c.name);
+}
+
+/** A changed value must be one of the configured options (when any are configured). */
+function assertConfigured(
+  label: string,
+  next: string | null | undefined,
+  saved: string | null | undefined,
+  allowed: string[],
+) {
+  const value = (next ?? "").trim();
+  if (!value || allowed.length === 0) return;
+  if (value.toLowerCase() === (saved ?? "").trim().toLowerCase()) return;
+  if (!allowed.some((a) => a.toLowerCase() === value.toLowerCase())) {
+    throw new Error(`"${value}" is not a configured ${label}. Choose one of: ${allowed.join(", ")}.`);
+  }
+}
 
 /**
  * Overview query for the Students module.
@@ -327,13 +351,27 @@ export const updateStudentDetail = createServerFn({ method: "POST" })
 
     const { data: current, error: curError } = await supabaseAdmin
       .from("admissions")
-      .select("student_profile_id, parent_profile_id, admission_number")
+      .select("student_profile_id, parent_profile_id, admission_number, class_admitted, gender, relationship, emergency_relationship")
       .eq("id", data.id)
       .single();
 
     if (curError || !current) {
       throw new Error("Student admission record not found.");
     }
+
+    // Changed values must come from configuration; values already saved stay valid.
+    const settings = await readSchoolSettings(supabase);
+    const people = parsePeopleRules(settings?.features?.[PEOPLE_FEATURE_KEY]);
+    const ops = parseOpsRules(settings?.features?.[OPS_FEATURE_KEY]);
+    assertConfigured("class", data.classAdmitted, current.class_admitted, await registeredClassNames(supabase));
+    assertConfigured("gender", data.gender, current.gender, opsList(ops, "genders"));
+    assertConfigured("guardian relationship", data.relationship, current.relationship, guardianRelationships(people));
+    assertConfigured(
+      "emergency contact relationship",
+      data.emergencyRelationship,
+      current.emergency_relationship,
+      guardianRelationships(people),
+    );
 
     const { error: updateError } = await supabaseAdmin
       .from("admissions")
@@ -425,6 +463,7 @@ export const updateStudentClass = createServerFn({ method: "POST" })
       .single();
 
     if (!current) throw new Error("Student not found.");
+    assertConfigured("class", data.className, current.class_admitted, await registeredClassNames(supabase));
 
     const { error } = await supabaseAdmin
       .from("admissions")

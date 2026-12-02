@@ -79,7 +79,10 @@ export function FeesInvoicingManagement() {
 
   // Record Payment Form
   const [paymentAmount, setPaymentAmount] = useState("");
-  const [paymentMethod, setPaymentMethod] = useState("cash");
+  const [pickedPaymentMethod, setPaymentMethod] = useState("");
+  // Payment methods come from Financial Configuration.
+  const paymentMethodOptions = finConfig.options("payment-methods", []);
+  const paymentMethod = pickedPaymentMethod || paymentMethodOptions[0]?.value || "";
   const [paymentReference, setPaymentReference] = useState("");
   const [paymentDate, setPaymentDate] = useState(new Date().toISOString().slice(0, 10));
   const [postToIncome, setPostToIncome] = useState(true);
@@ -291,7 +294,7 @@ export function FeesInvoicingManagement() {
                 </Badge>
               )}
               <Badge variant="outline" className="text-xs">
-                Currency: GHS (₵)
+                Currency: {finConfig.symbol}
               </Badge>
             </div>
             <h2 className="text-xl font-bold mt-2">Fees & Invoicing Operations</h2>
@@ -815,7 +818,7 @@ export function FeesInvoicingManagement() {
                     Currency & Posting Engine
                   </h4>
                   <p className="text-xs text-muted-foreground">
-                    System Currency: GHS (₵). Auto-posting payments to finance income is active.
+                    System Currency: {finConfig.symbol}. Auto-posting payments to finance income is active.
                   </p>
                   <p className="text-xs text-muted-foreground">
                     Payment statuses (Pending, Partially Paid, Paid, Overdue) update in real-time based on payment balance.
@@ -970,7 +973,7 @@ export function FeesInvoicingManagement() {
 
           <div className="space-y-4 py-2">
             <div>
-              <Label className="text-xs">Payment Amount (₵)</Label>
+              <Label className="text-xs">Payment Amount ({finConfig.symbol})</Label>
               <Input
                 type="number"
                 value={paymentAmount}
@@ -987,11 +990,11 @@ export function FeesInvoicingManagement() {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="cash">Cash</SelectItem>
-                  <SelectItem value="bank-transfer">Bank Transfer</SelectItem>
-                  <SelectItem value="mobile-money">Mobile Money</SelectItem>
-                  <SelectItem value="cheque">Cheque</SelectItem>
-                  <SelectItem value="card">Card</SelectItem>
+                  {paymentMethodOptions.map((m) => (
+                    <SelectItem key={m.value} value={m.value}>
+                      {m.label}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </div>
@@ -1054,7 +1057,7 @@ export function FeesInvoicingManagement() {
             </div>
 
             <div>
-              <Label className="text-xs">Adjustment Amount (₵)</Label>
+              <Label className="text-xs">Adjustment Amount ({finConfig.symbol})</Label>
               <Input
                 type="number"
                 value={adjustmentAmount}

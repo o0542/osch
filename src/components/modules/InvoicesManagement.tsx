@@ -105,7 +105,7 @@ export function InvoicesManagement() {
 
   // Form states
   const [payAmount, setPayAmount] = useState<number>(0);
-  const [payMethod, setPayMethod] = useState<string>("bank-transfer");
+  const [pickedPayMethod, setPayMethod] = useState<string>("");
   const [payReference, setPayReference] = useState("");
   const [payEntryDate, setPayEntryDate] = useState(new Date().toISOString().slice(0, 10));
   const [payPostIncome, setPayPostIncome] = useState(true);
@@ -115,7 +115,7 @@ export function InvoicesManagement() {
   const [issueDueDate, setIssueDueDate] = useState("");
   const [issueNotes, setIssueNotes] = useState("");
   const [lineItems, setLineItems] = useState<Array<{ description: string; feeCategory: string; amount: number }>>([
-    { description: "Tuition Fee", feeCategory: "tuition", amount: 0 },
+    { description: "", feeCategory: "", amount: 0 },
   ]);
 
   const [voidReason, setVoidReason] = useState("");
@@ -153,7 +153,7 @@ export function InvoicesManagement() {
       queryClient.invalidateQueries({ queryKey: ["invoicesOverview"] });
       setIsIssueOpen(false);
       // reset form
-      setLineItems([{ description: "Tuition Fee", feeCategory: "tuition", amount: 0 }]);
+      setLineItems([{ description: "", feeCategory: "", amount: 0 }]);
       setIssueNotes("");
     },
     onError: (err: any) => {
@@ -231,6 +231,8 @@ export function InvoicesManagement() {
   }
 
   const { school, summary, categories, paymentMethods, students, classes } = data;
+  // Defaults to the first payment method set in Financial Configuration.
+  const payMethod = pickedPayMethod || paymentMethods[0]?.code || "";
 
   return (
     <div className="space-y-6">
@@ -872,7 +874,7 @@ export function InvoicesManagement() {
                     }}
                   />
                   <Select
-                    value={item.feeCategory}
+                    value={item.feeCategory || categories[0]?.code || ""}
                     onValueChange={(val) => {
                       const updated = [...lineItems];
                       updated[idx] = { ...updated[idx]!, feeCategory: val };
@@ -926,7 +928,7 @@ export function InvoicesManagement() {
                 onClick={() => {
                   setLineItems([
                     ...lineItems,
-                    { description: "", feeCategory: categories[0]?.code || "tuition", amount: 0 },
+                    { description: "", feeCategory: categories[0]?.code || "", amount: 0 },
                   ]);
                 }}
               >
@@ -955,7 +957,7 @@ export function InvoicesManagement() {
                   admissionId: issueAdmissionId,
                   term: issueTerm,
                   dueDate: issueDueDate || undefined,
-                  lineItems,
+                  lineItems: lineItems.map((li) => ({ ...li, feeCategory: li.feeCategory || categories[0]?.code || "" })),
                   notes: issueNotes || undefined,
                 })
               }

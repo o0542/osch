@@ -17,7 +17,7 @@ export const billingRunSchema = z.object({
 export const recordPaymentSchema = z.object({
   feeId: z.string().uuid(),
   amountPaid: z.number().positive().max(1_000_000_000),
-  paymentMethod: z.string().trim().min(2).max(40).default("cash"),
+  paymentMethod: z.string().trim().min(2).max(40),
   reference: z.string().trim().max(100).optional().default(""),
   entryDate: date,
   notes: z.string().trim().max(300).optional().default(""),

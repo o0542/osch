@@ -22,7 +22,7 @@ export const recordInvoicePaymentSchema = z.object({
 
 export const invoiceLineItemSchema = z.object({
   description: z.string().min(1, "Line item description is required"),
-  feeCategory: z.string().min(1, "Fee category is required").default("tuition"),
+  feeCategory: z.string().min(1, "Fee category is required"),
   amount: z.number().positive("Line item amount must be greater than 0"),
 });
 
