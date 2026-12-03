@@ -50,7 +50,7 @@ describe("modules follow Academic Configuration", () => {
     expect(generatePrincipalRemark(30, r)).toContain("Below expectations");
   });
   it("gender proficiency uses the configured pass mark", () => {
-    const students = [1, 2, 3].map((n) => ({ admissionId: `s${n}`, gender: "Female" })) as any;
+    const students = [1, 2, 3].map((n) => ({ id: `s${n}`, gender: "Female" })) as any;
     const risks = [45, 55, 65].map((s, i) => ({ admissionId: `s${i + 1}`, overallScore: s, attendanceRate: 90, riskSeverity: "none" })) as any;
     expect(formatGenderAggregation("Female", students, risks, [], 3, 60).proficiencyRate).toBe(33);
     expect(formatGenderAggregation("Female", students, risks, [], 3, null).proficiencyRate).toBeNull();

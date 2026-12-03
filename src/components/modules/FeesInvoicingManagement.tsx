@@ -1,3 +1,4 @@
+import { PeriodSelect } from "@/components/portal/PeriodFields";
 import { useState, useMemo, useEffect } from "react";
 import {
   Receipt,
@@ -850,19 +851,16 @@ export function FeesInvoicingManagement() {
                 <Input
                   value={billingAcademicYear}
                   onChange={(e) => setBillingAcademicYear(e.target.value)}
-                  placeholder="e.g. 2024/2025"
+                  placeholder={data?.academicCalendar?.academicYear ?? ""}
                   className="text-sm mt-1"
                 />
               </div>
 
               <div>
                 <Label className="text-xs">Term / Period</Label>
-                <Input
-                  value={billingPeriod}
-                  onChange={(e) => setBillingPeriod(e.target.value)}
-                  placeholder="e.g. Term 1"
-                  className="text-sm mt-1"
-                />
+                <div className="mt-1">
+                  <PeriodSelect value={billingPeriod} onChange={setBillingPeriod} />
+                </div>
               </div>
             </div>
 

@@ -47,9 +47,10 @@
 
 # Roadmap — Module configuration audit (14 modules)
 
-- [ ] Periods/years/classes/levels: replace fixed lists in Lessons, Results, Performance Tracker, Exams, Timetable with the academic calendar and class registry.
-- [ ] Finance: currency labels, payment methods, shared payment rules, coverage check, calendar guards in Fees & Invoicing and Invoices.
-- [ ] Operations/People: Students (genders, classes, relationships), Library fallbacks, Messaging audience/channel validation, Staff schedule types.
-- [ ] Academic rules: pass mark / default score / weighted totals shared across Results, Performance Tracker, Exams, Lessons, Assignments.
-- [ ] Calendar guards on remaining dated writes; roles read via getRoles instead of profiles.role.
-- [ ] Parent Communication: build the Parent hub (guardian contacts from Students, parent announcements from Messaging, circulars from Publicity) — chosen by the user.
+- [x] Periods/years/classes/levels/genders from the academic calendar, class registry and Operations lists (Lessons, Results, Performance Tracker, Exams, Timetable, Students, Fees, Invoices).
+- [x] Finance: configured currency labels and payment methods; one shared payment path for Fees & Invoicing and Invoices; coverage check; calendar guards.
+- [x] Operations/People: Students, Library, Messaging, Publicity, Staff schedule types validated against configuration; roles via getRoles.
+- [x] Academic rules: pass mark, default score, grade bands, assessment types shared across Results, Performance Tracker, Exams, Lessons, Assignments, Timetable.
+- [x] Parent Communication hub (guardian contacts from Students, announcements from Messaging, circulars from Publicity).
+- [ ] Signed-in check of the changed pages — blocked: no test sign-in is available for this externally managed backend.
+- [ ] Not changed (each needs a database change or a new setting, awaiting the user's go-ahead): invoice line items and individual payment records are not stored; invoice numbers are recomputed by list position; landing page ignores "show gallery" (public visitors cannot read settings); Performance Tracker risk thresholds save outside the shared settings path; library book categories, circular numbering and invoice status names have no configuration list yet.

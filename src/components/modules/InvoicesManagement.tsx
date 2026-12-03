@@ -1,3 +1,5 @@
+import { PeriodSelect } from "@/components/portal/PeriodFields";
+import { useAcademicCalendar } from "@/hooks/useAcademicCalendar";
 import React, { useState, useEffect, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
@@ -111,7 +113,10 @@ export function InvoicesManagement() {
   const [payPostIncome, setPayPostIncome] = useState(true);
 
   const [issueAdmissionId, setIssueAdmissionId] = useState("");
-  const [issueTerm, setIssueTerm] = useState("");
+  const academicCalendar = useAcademicCalendar();
+  const [pickedIssueTerm, setIssueTerm] = useState("");
+  /** The chosen period, or the calendar's current one until the user picks. */
+  const issueTerm = pickedIssueTerm || academicCalendar.current?.name || "";
   const [issueDueDate, setIssueDueDate] = useState("");
   const [issueNotes, setIssueNotes] = useState("");
   const [lineItems, setLineItems] = useState<Array<{ description: string; feeCategory: string; amount: number }>>([
@@ -836,11 +841,7 @@ export function InvoicesManagement() {
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
                 <Label className="text-xs">Term / Period</Label>
-                <Input
-                  placeholder="e.g. 2024/2025 - Term 1"
-                  value={issueTerm}
-                  onChange={(e) => setIssueTerm(e.target.value)}
-                />
+                <PeriodSelect value={issueTerm} onChange={setIssueTerm} />
               </div>
 
               <div className="space-y-1.5">

@@ -2,7 +2,8 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { RULES_FEATURE_KEY, parseRules } from "@/lib/academic-rules";
 import { loadTeachingScope } from "@/lib/teaching.server";
-import { assertPeriodOpen } from "@/lib/academic-calendar.server";
+import { assertPeriodOpen, loadRules } from "@/lib/academic-calendar.server";
+import { getRoles } from "@/lib/admin.server";
 import {
   broadsheetQuerySchema,
   studentTranscriptQuerySchema,
@@ -200,13 +201,10 @@ export const getStudentTranscript = createServerFn({ method: "GET" })
     const { supabase, userId } = context;
 
     // Load profile to check role
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("role")
-      .eq("id", userId)
-      .maybeSingle();
-
-    const userRole = profile?.role ?? "student";
+    // Protected roles only (never profiles.role); the most privileged one decides visibility.
+    const roles = await getRoles(supabase, userId);
+    const userRole =
+      ["super_admin", "school_manager", "staff", "parent", "student"].find((r) => roles.includes(r)) ?? "student";
 
     // Fetch target student admission record
     const { data: student, error: studentErr } = await supabase
@@ -285,7 +283,7 @@ export const getStudentTranscript = createServerFn({ method: "GET" })
     );
 
     const principalRemark = studentRow
-      ? generatePrincipalRemark(studentRow.overallAverage, rules)
+      ? generatePrincipalRemark(studentRow.overallAverage, await loadRules(supabase))
       : "";
 
     return {

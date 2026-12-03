@@ -192,7 +192,7 @@ export const saveFinanceSection = createServerFn({ method: "POST" })
       const { error } = await supabase
         .from("finance_config_sections")
         .update({
-          payload: data.payload as Json,
+          payload: data.payload as NonNullable<Json>,
           notes: data.notes,
           effective_from: data.effectiveFrom,
         })
@@ -210,7 +210,7 @@ export const saveFinanceSection = createServerFn({ method: "POST" })
         section_key: data.sectionKey,
         version: nextVersion,
         status: "draft",
-        payload: data.payload as Json,
+        payload: data.payload as NonNullable<Json>,
         notes: data.notes,
         effective_from: data.effectiveFrom,
         created_by: context.userId,

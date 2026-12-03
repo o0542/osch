@@ -129,7 +129,7 @@ export const createSchool = createServerFn({ method: "POST" })
         positions: DEFAULT_POSITIONS,
         departments: DEFAULT_DEPARTMENTS,
         schedule_types: DEFAULT_SCHEDULE_TYPES,
-        rating_scale: DEFAULT_RATING_SCALE as unknown as Json,
+        rating_scale: DEFAULT_RATING_SCALE as unknown as NonNullable<Json>,
         features: defaultModuleFeatures(),
       }),
       supabase.from("school_branding").insert({
