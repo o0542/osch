@@ -36,9 +36,4 @@
 - Protected roles are read only through getRoles in admin.server.ts, never profiles.role; teaching scope preserves learner/guardian roles and fails closed on failed assignment reads.
 - Use role-operations.ts for module policy to prevent duplicated rules.
 - Buttons in modules declare permission="create|update|delete|export|import" (src/lib/permission-controls.ts); undeclared = neutral, View only; test enforces it — UI mirrors the server engine.
-- Payments on student_fees go only through recordStudentFeePayment (src/lib/fee-payments.server.ts) from both Fees & Invoicing and Invoices — one rule set (calendar lock, void/overpay, configured payment methods and income category).
-- Operations rules are read on the server only via loadOpsRules (operations-rules.server.ts); numeric rules via opsNumber, switches via opsFlag, list membership via assertInOpsList — no module-local fallbacks or tenant_settings queries.
-- Quiz/exam/assignment defaults and exam-to-assessment types come from academic-rules helpers (defaultOutOf, defaultPassMark, assessmentTypeFor, timetableShape); modules never hardcode 50/100 or "Quiz"/"Exam".
-- Parent Communication (parent-communication.*) owns no tables: it reads admissions, messaging_announcements and publicity_circulars and applies people guardian rules — add sources there, not new storage.
-- src/test/module-configuration.test.ts bans literal terms, years, class/level names, genders, currency and payment methods in the 14 audited module components — pick lists must come from hooks/config.
-- Staff-level checks use hasStaffRole (admin.server.ts, user_roles) — never profiles.role comparisons.
+- Module configuration rules (shared payment path, operations/academic rule helpers, Parent Communication, staff-role checks, literal ban test) are in src/lib/AGENTS.md.
