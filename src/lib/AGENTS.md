@@ -13,3 +13,5 @@
 - Parent Communication (parent-communication.*) owns no tables: it reads admissions, messaging_announcements and publicity_circulars and applies people guardian rules — add sources there, not new storage.
 - src/test/module-configuration.test.ts bans literal terms, years, class/level names, genders, currency and payment methods in the 14 audited module components — pick lists must come from hooks/config.
 - Staff-level checks use hasStaffRole (admin.server.ts, user_roles) — never profiles.role comparisons.
+- Server SDK construction uses database.server.ts; retry only table GET/HEAD reads, never authentication, RPCs or writes, because failed writes may have committed.
+- apiMiddleware versions RPC contracts and logs allowlisted metadata; retain domain errors and all authorization middleware so observability never changes business safeguards.

@@ -54,3 +54,11 @@
 - [x] Parent Communication hub (guardian contacts from Students, announcements from Messaging, circulars from Publicity).
 - [ ] Signed-in check of the changed pages — blocked: no test sign-in is available for this externally managed backend.
 - [ ] Not changed (each needs a database change or a new setting, awaiting the user's go-ahead): invoice line items and individual payment records are not stored; invoice numbers are recomputed by list position; landing page ignores "show gallery" (public visitors cannot read settings); Performance Tracker risk thresholds save outside the shared settings path; library book categories, circular numbering and invoice status names have no configuration list yet.
+
+# Roadmap — Authentication and enterprise service audit
+
+- [ ] Audit all requested service capabilities and document concrete gaps.
+- [ ] Consolidate server database construction and safe read retries; add shared RPC version and privacy-safe logging.
+- [ ] Run regression tests and verify API headers, rejected versions and login protection in the browser.
+- [ ] Replace authentication dependencies — blocked: awaiting scope choice; existing identities and RLS must not be bypassed.
+- [ ] Deliver transactional/idempotent writes and durable integration outbox where needed — requires identified write migrations after audit.
