@@ -152,6 +152,67 @@ export type Database = {
           },
         ]
       }
+      app_auth_attempts: {
+        Row: {
+          attempts: number
+          created_at: string
+          key_hash: string
+          updated_at: string
+          window_start: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempts?: number
+          created_at?: string
+          key_hash: string
+          updated_at?: string
+          window_start?: string
+        }
+        Update: {
+          attempts?: number
+          created_at?: string
+          key_hash?: string
+          updated_at?: string
+          window_start?: string
+        }
+        Relationships: []
+      }
+      app_auth_sessions: {
+        Row: {
+          created_at: string
+          expires_at: string
+          revoked_at: string | null
+          session_hash: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          expires_at: string
+          revoked_at?: string | null
+          session_hash: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          expires_at?: string
+          revoked_at?: string | null
+          session_hash?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "app_auth_sessions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       assignment_group_members: {
         Row: {
           admission_id: string
@@ -3872,6 +3933,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      claim_app_auth_attempt: {
+        Args: { _key_hash: string; _limit: number }
+        Returns: boolean
+      }
       get_public_branding: {
         Args: Record<PropertyKey, never>
         Returns: {
