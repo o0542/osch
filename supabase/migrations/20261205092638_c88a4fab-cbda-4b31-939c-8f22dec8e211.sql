@@ -1,0 +1,2 @@
+CREATE POLICY "Private server manages application sessions" ON public.app_auth_sessions FOR ALL TO service_role USING (true) WITH CHECK (true);
+CREATE POLICY "Private server manages sign-in counters" ON public.app_auth_attempts FOR ALL TO service_role USING (true) WITH CHECK (true);
