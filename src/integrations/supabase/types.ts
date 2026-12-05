@@ -3937,6 +3937,10 @@ export type Database = {
         Args: { _key_hash: string; _limit: number }
         Returns: boolean
       }
+      claim_app_auth_attempt_v1: {
+        Args: { _key_hash: string; _limit: number; _window_minutes: number }
+        Returns: boolean
+      }
       get_public_branding: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -3959,6 +3963,15 @@ export type Database = {
         }[]
       }
       next_generated_number: { Args: { _kind: string }; Returns: string }
+      register_app_auth_session: {
+        Args: {
+          _expires_at: string
+          _hash: string
+          _max_sessions: number
+          _user_id: string
+        }
+        Returns: boolean
+      }
       resolve_school_context: {
         Args: Record<PropertyKey, never>
         Returns: string

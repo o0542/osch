@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { LogIn, KeyRound, ArrowLeft, ShieldAlert, Megaphone, FileText, Newspaper, Image, Download, ChevronLeft, ChevronRight } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { authService } from "@/lib/auth-service";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
@@ -79,9 +79,9 @@ function Landing() {
   useEffect(() => {
     void checkSetup().then((s) => setInitialised(s.initialised));
     void fetchLandingData().then((res) => setPublicData(res)).catch(() => {});
-    void supabase.auth.getUser().then(({ data }) => {
+    void authService.getUser().then(({ data }) => {
       if (data.user) navigate({ to: "/portal", replace: true });
-    });
+    }).catch(() => {});
   }, []);
 
   const heroSlides = publicData.heroBanner ? filterActiveSlides(publicData.heroBanner.slides) : [];
@@ -385,7 +385,7 @@ function AuthPanel({
     }
 
     try {
-    const { data, error } = await supabase.auth.signInWithPassword({
+    const { data, error } = await authService.signInWithPassword({
       email: loginEmail,
       password: loginPassword,
     });
@@ -398,20 +398,20 @@ function AuthPanel({
     try {
       profile = await fetchProfile();
     } catch {
-      await supabase.auth.signOut();
+      await authService.signOut();
       setBusy(false);
       toast.error("Could not verify account access. Please try again.");
       return;
     }
 
     if (!profile || profile.status !== "active") {
-      await supabase.auth.signOut();
+      await authService.signOut();
       setBusy(false);
       toast.error("This account is not active. Contact an administrator.");
       return;
     }
     if (profile.role !== role) {
-      await supabase.auth.signOut();
+      await authService.signOut();
       setBusy(false);
       toast.error(`This account is not registered as ${meta.label}.`);
       return;

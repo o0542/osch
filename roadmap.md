@@ -60,5 +60,5 @@
 - [ ] Audit all requested service capabilities and document concrete gaps.
 - [ ] Consolidate server database construction and safe read retries; add shared RPC version and privacy-safe logging.
 - [ ] Run regression tests and verify API headers, rejected versions and login protection in the browser.
-- [ ] Replace authentication dependencies — blocked: awaiting scope choice; existing identities and RLS must not be bypassed.
+- [ ] Replace browser authentication dependencies with a private server adapter and encrypted cookies; preserve existing identities and RLS (user selected this scope).
 - [ ] Deliver transactional/idempotent writes and durable integration outbox where needed — requires identified write migrations after audit.

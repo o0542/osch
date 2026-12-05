@@ -1,7 +1,6 @@
 import { createStart, createCsrfMiddleware, createMiddleware } from "@tanstack/react-start";
 
 import { renderErrorPage } from "./lib/error-page";
-import { attachSupabaseAuth } from "@/integrations/supabase/auth-attacher";
 import { apiMiddleware } from "./lib/api-middleware";
 import { logService } from "./lib/service-logging.server";
 import { serviceErrorCode } from "./lib/api-contract";
@@ -29,6 +28,7 @@ const csrfMiddleware = createCsrfMiddleware({
 });
 
 export const startInstance = createStart(() => ({
-  functionMiddleware: [apiMiddleware, attachSupabaseAuth],
+  // App-owned HttpOnly cookies replace browser bearer attachment intentionally.
+  functionMiddleware: [apiMiddleware],
   requestMiddleware: [errorMiddleware, csrfMiddleware],
 }));

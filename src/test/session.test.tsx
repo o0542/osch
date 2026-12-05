@@ -1,6 +1,6 @@
 import { act, cleanup, render, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { Session } from "@supabase/supabase-js";
+import type { AppSession as Session } from "@/lib/auth-contract";
 import { SessionProvider, useSession } from "@/hooks/useSession";
 
 const auth = vi.hoisted(() => ({
@@ -10,15 +10,15 @@ const auth = vi.hoisted(() => ({
 }));
 vi.mock("@tanstack/react-start", () => ({ useServerFn: () => auth.profile }));
 vi.mock("@/lib/role-governance.functions", () => ({ getMyPortalProfile: vi.fn() }));
-vi.mock("@/integrations/supabase/client", () => ({ supabase: { auth: {
+vi.mock("@/lib/auth-service", () => ({ authService: {
   getSession: vi.fn(async () => ({ data: { session: null } })),
   onAuthStateChange: (listener: typeof auth.listener) => {
     auth.listener = listener;
     return { data: { sub: undefined, subscription: { unsubscribe: vi.fn() } } };
   },
-} } }));
+} }));
 
-const session = { user: { id: "manager" } } as Session;
+const session: Session = { user: { id: "manager", email: null } };
 const profile = { id: "manager", role: "school_manager", status: "active", access_level: "administrator" };
 let current: ReturnType<typeof useSession>;
 function Probe() { current = useSession(); return null; }

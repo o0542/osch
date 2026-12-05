@@ -8,7 +8,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { LogOut, Menu } from "lucide-react";
 import { useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { authService } from "@/lib/auth-service";
 import { Button } from "@/components/ui/button";
 import { useSession } from "@/hooks/useSession";
 import { ACCESS_LABEL, MODULE_CATEGORIES, ROLE_META, modulesFor } from "@/lib/access";
@@ -58,7 +58,7 @@ function PortalLayout() {
   const signOut = async (message?: string) => {
     await queryClient.cancelQueries();
     queryClient.clear();
-    await supabase.auth.signOut();
+    await authService.signOut();
     if (message) toast.info(message);
     navigate({ to: "/", replace: true });
   };

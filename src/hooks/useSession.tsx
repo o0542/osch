@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import type { Session } from "@supabase/supabase-js";
-import { supabase } from "@/integrations/supabase/client";
+import type { AppSession as Session } from "@/lib/auth-contract";
+import { authService } from "@/lib/auth-service";
 import type { AccessLevel, Role } from "@/lib/access";
 import { useServerFn } from "@tanstack/react-start";
 import { getMyPortalProfile } from "@/lib/role-governance.functions";
@@ -65,7 +65,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let active = true;
-    const { data: sub } = supabase.auth.onAuthStateChange((event, next) => {
+    const { data: sub } = authService.onAuthStateChange((event, next) => {
       if (!active) return;
       setSession(next);
       if (event === "TOKEN_REFRESHED" || event === "INITIAL_SESSION") return;
@@ -73,18 +73,21 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       generation.current++;
       setProfile(null);
       setLoading(!!next);
-      // Supabase holds its auth lock while notifying subscribers. Profile RPCs
-      // attach a token through getSession(), so run them after notification ends.
+      // Defer profile reads so identity transitions finish before new requests.
       setTimeout(() => {
         if (!active) return;
         void loadProfile(next?.user.id);
       }, 0);
     });
 
-    void supabase.auth.getSession().then(async ({ data }) => {
-      if (!active) return;
+    const initialGeneration = generation.current;
+    void authService.getSession().then(async ({ data }) => {
+      if (!active || initialGeneration !== generation.current) return;
       setSession(data.session);
       await loadProfile(data.session?.user.id);
+    }).catch(() => {
+      if (!active || initialGeneration !== generation.current) return;
+      setError("Could not verify your session. Please try again.");
       setLoading(false);
     });
 
@@ -96,7 +99,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const refresh = async () => {
-    const { data } = await supabase.auth.getSession();
+    const { data } = await authService.getSession();
     setSession(data.session);
     await loadProfile(data.session?.user.id);
   };

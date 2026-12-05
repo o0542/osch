@@ -15,3 +15,4 @@
 - Staff-level checks use hasStaffRole (admin.server.ts, user_roles) — never profiles.role comparisons.
 - Server SDK construction uses database.server.ts; retry only table GET/HEAD reads, never authentication, RPCs or writes, because failed writes may have committed.
 - apiMiddleware versions RPC contracts and logs allowlisted metadata; retain domain errors and all authorization middleware so observability never changes business safeguards.
+- auth-service.ts exposes same-origin auth RPCs with identity-only DTOs; encrypted HttpOnly cookie tokens stay server-side, and durable session hashes enforce revocation and configured expiry without changing user_roles or RLS.

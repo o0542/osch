@@ -3,6 +3,7 @@ import type { Database } from "@/integrations/supabase/types";
 import { ServiceError } from "./api-contract";
 import { fetchDatabase } from "./database-transport";
 import { logService } from "./service-logging.server";
+import { getResponseHeader } from "@tanstack/react-start/server";
 
 /** Single SDK construction/transport adapter; user bearer preserves existing RLS. */
 export function createDatabaseClient(url: string | undefined, key: string | undefined, token?: string) {
@@ -16,7 +17,7 @@ export function createDatabaseClient(url: string | undefined, key: string | unde
         new Headers(init?.headers).forEach((value, name) => headers.set(name, value));
         if (key.startsWith("sb_") && headers.get("Authorization") === `Bearer ${key}`) headers.delete("Authorization");
         headers.set("apikey", key);
-        const requestId = crypto.randomUUID();
+        const requestId = String(getResponseHeader("X-Request-ID") ?? crypto.randomUUID());
         return fetchDatabase(input, { ...init, headers }, {
           fetch,
           wait: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
